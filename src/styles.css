@@ -1,0 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root { --os-red: #d7193a; --os-red-dark: #9e1028; --os-rose: #fdecef; }
+
+html, body, .v-application { font-family: Inter, sans-serif !important; }
+
+/* Escala de cinza: acessibilidade "preto e branco" do design. */
+.tema-preto-branco { filter: grayscale(1); }

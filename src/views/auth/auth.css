@@ -1,0 +1,6 @@
+.eyebrow { color: rgb(var(--v-theme-primary)); font-size: 12px; font-weight: 800; letter-spacing: 0.13em; margin: 0; }
+.titulo { font-size: 30px; letter-spacing: -0.03em; margin: 8px 0; font-weight: 500; }
+.subtitulo { font-size: 14px; color: rgb(var(--v-theme-secondary)); margin: 0 0 26px; }
+.rotulo { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.troca { text-align: center; font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.troca a { color: rgb(var(--v-theme-primary)); font-weight: 700; text-decoration: none; }
