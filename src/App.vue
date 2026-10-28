@@ -3,7 +3,7 @@
     <v-main>
       <router-view />
     </v-main>
-    <BotaoContraste :ativo="tema === 'pretoBranco'" @alternar="alternarTema" />
+    <BotaoContraste v-if="$route.meta.publica" :ativo="tema === 'pretoBranco'" @alternar="alternarTema" />
   </v-app>
 </template>
 
@@ -13,6 +13,10 @@ import BotaoContraste from './components/BotaoContraste.vue'
 export default {
   name: 'App',
   components: { BotaoContraste },
+  provide() {
+    // A área logada tem o botão de contraste na própria barra superior.
+    return { alternarTema: this.alternarTema }
+  },
   data() {
     return { tema: this.lerTema() }
   },

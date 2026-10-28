@@ -1,0 +1,69 @@
+<template>
+  <div class="transacao">
+    <span class="icone" :class="entrada ? 'entrada' : 'saida'">
+      <v-icon :icon="entrada ? 'mdi-arrow-down-left' : 'mdi-arrow-up-right'" />
+    </span>
+    <div class="principal">
+      <b>{{ titulo }}</b>
+      <span>{{ detalhe }}</span>
+    </div>
+    <span class="data">{{ data }}</span>
+    <div class="valor">
+      <b :class="{ positivo: entrada && !estornada }">{{ sinal }} {{ valor }}</b>
+      <v-chip :color="status.cor" size="x-small" variant="tonal" label>{{ status.texto }}</v-chip>
+    </div>
+  </div>
+</template>
+
+<script>
+import { moeda, dataHora, statusTransacao, tituloTransacao, descricaoTransacao } from '../utils/formatar'
+
+export default {
+  name: 'TransacaoItem',
+  props: { transacao: { type: Object, required: true } },
+  computed: {
+    entrada() {
+      return this.transacao.direcao === 'ENTRADA'
+    },
+    // Estornada: o valor voltou à origem, então não conta como saída definitiva.
+    estornada() {
+      return this.transacao.status === 'ESTORNADA'
+    },
+    titulo() {
+      return tituloTransacao(this.transacao)
+    },
+    detalhe() {
+      return descricaoTransacao(this.transacao)
+    },
+    data() {
+      return dataHora(this.transacao.criadaEm)
+    },
+    status() {
+      return statusTransacao[this.transacao.status] ?? { texto: this.transacao.status, cor: 'secondary' }
+    },
+    sinal() {
+      return this.transacao.status === 'RECUSADA' ? '' : this.entrada ? '+' : '−'
+    },
+    valor() {
+      return moeda(this.transacao.valor)
+    },
+  },
+}
+</script>
+
+<style scoped>
+.transacao { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid rgba(0, 0, 0, 0.07); }
+.transacao:first-child { border-top: 0; }
+.icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.icone.entrada { background: rgba(var(--v-theme-success), 0.12); color: rgb(var(--v-theme-success)); }
+.icone.saida { background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); }
+.principal { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+.principal span { color: rgb(var(--v-theme-secondary)); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.data { font-size: 13px; color: rgb(var(--v-theme-secondary)); white-space: nowrap; }
+.valor { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 120px; font-size: 14px; }
+.positivo { color: rgb(var(--v-theme-success)); }
+@media (max-width: 600px) {
+  .data { display: none; }
+  .valor { min-width: 0; }
+}
+</style>
