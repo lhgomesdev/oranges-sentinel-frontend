@@ -8,10 +8,15 @@ export const tokenStorage = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
+// Os serviços gratuitos do Render hibernam e levam cerca de 3 minutos para acordar: sem prazo, a tela ficaria
+// carregando para sempre. Passado o prazo, a requisição falha e a tela mostra uma mensagem.
+const PRAZO_MS = 45000
+
 // Uma instância por serviço de backend; todas enviam o mesmo JWT (emitido pelo auth).
 function criarApi(baseURL) {
   const instancia = axios.create({
     baseURL,
+    timeout: PRAZO_MS,
     headers: { 'Content-Type': 'application/json' },
   })
 
@@ -42,5 +47,8 @@ export const motorApi = criarApi(import.meta.env.VITE_MOTOR_URL ?? 'http://local
 
 // Erros de domínio chegam como ProblemDetail (RFC 9457): usa `detail` quando houver.
 export function mensagemDeErro(err, padrao = 'Não foi possível concluir a operação.') {
+  if (!err.response) {
+    return 'O servidor demorou a responder. Ele pode estar iniciando (leva até 3 minutos): aguarde um pouco e tente de novo.'
+  }
   return err.response?.data?.detail ?? err.response?.data?.title ?? padrao
 }
