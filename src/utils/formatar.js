@@ -63,3 +63,28 @@ export function descricaoTransacao(t) {
   const quem = outra?.titular ?? (t.tipo === 'DEPOSITO' ? 'Sua conta' : 'Fora do banco')
   return [quem, t.descricao].filter(Boolean).join(' · ')
 }
+
+// Classificação de risco do motor: texto e cor do chip (o status da conta usa `statusConta`).
+export const classificacaoRisco = {
+  NORMAL: { texto: 'Normal', cor: 'success' },
+  SUSPEITA: { texto: 'Suspeita', cor: 'warning' },
+  LARANJA: { texto: 'Laranja', cor: 'error' },
+}
+
+export const statusAlerta = {
+  ABERTO: { texto: 'Aberto', cor: 'warning' },
+  CONFIRMADO: { texto: 'Fraude confirmada', cor: 'error' },
+  FALSO_POSITIVO: { texto: 'Falso positivo', cor: 'success' },
+}
+
+export const origemAlerta = { TEMPO_REAL: 'Tempo real', BATCH: 'Análise em lote' }
+
+// Faixa de cor da barra de score: segue os limiares padrão do modelo (50 e 80).
+export const corScore = (score) => (score >= 80 ? 'error' : score >= 50 ? 'warning' : 'success')
+
+export const percentual = (v) => `${(Number(v ?? 0) * 100).toFixed(1).replace('.', ',')}%`
+
+export function duracao(ms) {
+  if (ms == null) return ''
+  return ms < 1000 ? `${ms} ms` : ms < 60000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`
+}

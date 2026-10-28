@@ -13,8 +13,15 @@ Interface web do OrangeSentinel (banco digital simulado com motor antifraude par
 ## Estado
 
 Pronto: tema (vermelho/branco e modo "Preto e branco" de acessibilidade), login e cadastro, rotas protegidas por
-perfil. As demais telas (home do cliente, Pix, chaves, painel do analista e admin) ainda serão construídas a partir
-do design.
+perfil e as duas áreas logadas:
+
+- **Cliente** (`/app`): início com saldo e extrato recente, depósito e saque, Pix em 3 passos (estados concluído,
+  retido e recusado), chaves Pix e extrato paginado.
+- **Analista e admin** (`/analista`): dashboard, ranking de risco, detalhe da conta (motivos, fatores do score e grafo),
+  alertas com decisão (confirmar fraude ou falso positivo), ciclos e, só para admin, parâmetros do modelo e simulador
+  com a avaliação de precisão/recall.
+
+Fora do design por falta de endpoint: troca entre várias contas, limite Pix diário e prévia do destinatário.
 
 ## Rodando
 

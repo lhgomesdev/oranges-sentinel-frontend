@@ -19,7 +19,20 @@ const routes = [
       { path: 'extrato', name: 'extrato', component: () => import('../views/cliente/ExtratoView.vue') },
     ],
   },
-  { path: '/analista', name: 'analista', component: () => import('../views/PlaceholderView.vue'), meta: { roles: ['ANALISTA', 'ADMIN'] } },
+  {
+    path: '/analista',
+    component: () => import('../components/AnalistaLayout.vue'),
+    meta: { roles: ['ANALISTA', 'ADMIN'] },
+    children: [
+      { path: '', name: 'dashboard', component: () => import('../views/analista/DashboardView.vue'), meta: { titulo: 'Dashboard' } },
+      { path: 'ranking', component: () => import('../views/analista/RankingView.vue'), meta: { titulo: 'Ranking de risco' } },
+      { path: 'alertas', component: () => import('../views/analista/AlertasView.vue'), meta: { titulo: 'Alertas' } },
+      { path: 'ciclos', component: () => import('../views/analista/CiclosView.vue'), meta: { titulo: 'Ciclos de transferências' } },
+      { path: 'contas/:id', component: () => import('../views/analista/ContaView.vue'), meta: { titulo: 'Detalhe da conta' } },
+      { path: 'parametros', component: () => import('../views/analista/ParametrosView.vue'), meta: { roles: ['ADMIN'], titulo: 'Parâmetros do modelo' } },
+      { path: 'simulador', component: () => import('../views/analista/SimuladorView.vue'), meta: { roles: ['ADMIN'], titulo: 'Simulador' } },
+    ],
+  },
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ]
 
