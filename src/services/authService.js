@@ -1,7 +1,7 @@
-import api from './api'
+import { authApi } from './api'
 
 export default {
-  login: (dados) => api.post('/api/auth/login', dados).then((r) => r.data),
-  registro: (dados) => api.post('/api/auth/registro', dados).then((r) => r.data),
-  eu: () => api.get('/api/usuarios/me').then((r) => r.data),
+  login: (dados) => authApi.post('/api/auth/login', dados).then((r) => r.data),
+  registro: (dados) => authApi.post('/api/auth/registro', dados).then((r) => r.data),
+  eu: () => authApi.get('/api/usuarios/me').then((r) => r.data),
 }

@@ -19,7 +19,7 @@ do design.
 ## Rodando
 
 ```bash
-cp .env.example .env   # ajuste VITE_API_URL
+cp .env.example .env   # ajuste VITE_AUTH_URL, VITE_BANCO_URL e VITE_MOTOR_URL
 npm install
 npm run dev            # http://localhost:5173
 npm run build          # gera dist/
@@ -31,4 +31,5 @@ Os serviços de backend precisam liberar a origem do frontend em `CORS_ORIGINS`.
 
 - Build: `npm run build`; pasta publicada: `dist`.
 - Regra de rewrite `/* → /index.html` (Vue Router em modo history).
-- Variável `VITE_API_URL`.
+- Variáveis de build: `VITE_AUTH_URL`, `VITE_BANCO_URL` e `VITE_MOTOR_URL` (URLs públicas dos três serviços).
+- Em `src/services/api.js` há uma instância Axios por serviço (`authApi`, `bancoApi`, `motorApi`), todas com o JWT.
