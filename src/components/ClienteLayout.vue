@@ -21,6 +21,7 @@
           <h1>Olá, {{ auth.primeiroNome }}</h1>
         </div>
         <div class="acoes">
+          <BotaoEscuro />
           <v-btn
             icon="mdi-contrast-circle"
             variant="outlined"
@@ -64,6 +65,7 @@
 
 <script>
 import LogoMarca from './LogoMarca.vue'
+import BotaoEscuro from './BotaoEscuro.vue'
 import { useAuthStore } from '../stores/auth'
 import { useContaStore } from '../stores/conta'
 import { iniciais } from '../utils/formatar'
@@ -71,7 +73,7 @@ import { mensagemDeErro } from '../services/api'
 
 export default {
   name: 'ClienteLayout',
-  components: { LogoMarca },
+  components: { LogoMarca, BotaoEscuro },
   inject: { alternarTema: { default: () => () => {} } },
   data() {
     return {
@@ -122,14 +124,14 @@ export default {
 .cliente { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
 .lateral {
   position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 28px;
-  padding: 24px 18px; background: rgb(var(--v-theme-surface)); border-right: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 24px 18px; background: rgb(var(--v-theme-surface)); border-right: 1px solid rgba(var(--v-border-color), 0.14);
 }
 .lateral nav { display: flex; flex-direction: column; gap: 4px; }
 .item {
   display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; font-weight: 600;
   font-size: 14px; color: rgb(var(--v-theme-secondary)); text-decoration: none;
 }
-.item:hover { background: rgba(0, 0, 0, 0.04); }
+.item:hover { background: rgba(var(--v-border-color), 0.07); }
 .item.ativo { background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); }
 .seguro {
   margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 14px; border-radius: 14px;
@@ -153,7 +155,7 @@ export default {
   .conteudo { padding: 12px 16px 96px; }
   .movel {
     display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    background: rgb(var(--v-theme-surface)); border-top: 1px solid rgba(0, 0, 0, 0.1); padding: 6px 4px;
+    background: rgb(var(--v-theme-surface)); border-top: 1px solid rgba(var(--v-border-color), 0.14); padding: 6px 4px;
   }
   .movel .item { flex-direction: column; gap: 2px; font-size: 11px; padding: 8px 4px; text-align: center; }
 }

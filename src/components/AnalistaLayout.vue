@@ -24,6 +24,7 @@
           <h1>{{ $route.meta.titulo ?? 'Painel' }}</h1>
         </div>
         <div class="acoes">
+          <BotaoEscuro />
           <v-btn
             icon="mdi-contrast-circle"
             variant="outlined"
@@ -47,12 +48,13 @@
 
 <script>
 import LogoMarca from './LogoMarca.vue'
+import BotaoEscuro from './BotaoEscuro.vue'
 import { useAuthStore } from '../stores/auth'
 import { iniciais } from '../utils/formatar'
 
 export default {
   name: 'AnalistaLayout',
-  components: { LogoMarca },
+  components: { LogoMarca, BotaoEscuro },
   inject: { alternarTema: { default: () => () => {} } },
   data() {
     return {
@@ -88,12 +90,12 @@ export default {
 .analista { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
 .lateral {
   position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 24px;
-  padding: 24px 18px; background: rgb(var(--v-theme-surface)); border-right: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 24px 18px; background: rgb(var(--v-theme-surface)); border-right: 1px solid rgba(var(--v-border-color), 0.14);
 }
 .lateral nav { display: flex; flex-direction: column; gap: 4px; }
 .grupo { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: rgb(var(--v-theme-secondary)); margin: 14px 0 4px 14px; }
 .item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; color: rgb(var(--v-theme-secondary)); text-decoration: none; }
-.item:hover { background: rgba(0, 0, 0, 0.04); }
+.item:hover { background: rgba(var(--v-border-color), 0.07); }
 .item.ativo { background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); }
 .sair { margin-top: auto; justify-content: flex-start; }
 .coluna { min-width: 0; }

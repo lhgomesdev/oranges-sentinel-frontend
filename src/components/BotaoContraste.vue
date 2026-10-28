@@ -21,14 +21,5 @@ export default {
 </script>
 
 <style scoped>
-.botao-contraste {
-  position: fixed;
-  top: 20px;
-  right: 24px;
-  z-index: 10;
-  background: rgb(var(--v-theme-surface));
-}
-@media (max-width: 600px) {
-  .botao-contraste { top: 16px; right: 16px; }
-}
+.botao-contraste { background: rgb(var(--v-theme-surface)); }
 </style>

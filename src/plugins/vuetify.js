@@ -21,6 +21,25 @@ const claro = {
   },
 }
 
+// Tema escuro: o vermelho clareia um pouco para manter o contraste sobre o fundo escuro.
+const escuro = {
+  dark: true,
+  colors: {
+    primary: '#EF4A68',
+    'primary-darken-1': '#B8142F',
+    secondary: '#A3A3AE',
+    background: '#121216',
+    surface: '#1C1C22',
+    'on-background': '#ECECF1',
+    'on-surface': '#ECECF1',
+    success: '#3DBE7A',
+    warning: '#F0B63A',
+    error: '#EF4A68',
+    info: '#7FA0C9',
+    rose: '#3A1B24',
+  },
+}
+
 // Opção de acessibilidade do design: tela em preto e branco.
 const pretoBranco = {
   dark: false,
@@ -41,7 +60,7 @@ const pretoBranco = {
 }
 
 export default createVuetify({
-  theme: { defaultTheme: 'claro', themes: { claro, pretoBranco } },
+  theme: { defaultTheme: 'claro', themes: { claro, escuro, pretoBranco } },
   defaults: {
     VBtn: { rounded: 'lg', class: 'text-none font-weight-bold' },
     VTextField: { variant: 'outlined', density: 'comfortable', color: 'primary' },

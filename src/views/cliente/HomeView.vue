@@ -138,7 +138,7 @@ export default {
 .acessos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .acessos button {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; border-radius: 16px;
-  background: rgb(var(--v-theme-surface)); border: 1px solid rgba(0, 0, 0, 0.08); font-size: 13px; font-weight: 600;
+  background: rgb(var(--v-theme-surface)); border: 1px solid rgba(var(--v-border-color), 0.14); font-size: 13px; font-weight: 600;
 }
 .acessos button:hover { border-color: rgb(var(--v-theme-primary)); }
 .acessos button span {

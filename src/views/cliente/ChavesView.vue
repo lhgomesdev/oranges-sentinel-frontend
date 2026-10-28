@@ -176,7 +176,7 @@ export default {
 .titulo-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .lista { overflow: hidden; }
 .vazio { padding: 28px; text-align: center; color: rgb(var(--v-theme-secondary)); margin: 0; }
-.chave { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid rgba(0, 0, 0, 0.07); }
+.chave { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 .chave:first-child { border-top: 0; }
 .icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); flex: none; }
 .dados { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }

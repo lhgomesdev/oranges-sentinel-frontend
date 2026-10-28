@@ -52,7 +52,7 @@ export default {
 </script>
 
 <style scoped>
-.transacao { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid rgba(0, 0, 0, 0.07); }
+.transacao { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 .transacao:first-child { border-top: 0; }
 .icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .icone.entrada { background: rgba(var(--v-theme-success), 0.12); color: rgb(var(--v-theme-success)); }

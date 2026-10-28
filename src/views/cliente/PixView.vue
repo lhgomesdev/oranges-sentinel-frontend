@@ -182,7 +182,7 @@ export default {
 .cabeca h2 { margin: 2px 0 0; font-size: 24px; font-weight: 600; }
 .passo { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
 .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 16px 0; }
-.passos i { height: 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.1); }
+.passos i { height: 4px; border-radius: 4px; background: rgba(var(--v-border-color), 0.14); }
 .passos i.ativo { background: rgb(var(--v-theme-primary)); }
 .cartao { padding: 24px; }
 .cartao h3 { margin: 0; font-size: 20px; font-weight: 600; }

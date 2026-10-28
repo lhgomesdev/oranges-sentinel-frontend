@@ -130,7 +130,7 @@ export default {
 <style scoped>
 .lista { overflow: hidden; }
 .vazio { padding: 28px; text-align: center; color: rgb(var(--v-theme-secondary)); margin: 0; }
-.alerta { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-top: 1px solid rgba(0, 0, 0, 0.07); }
+.alerta { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 .alerta:first-child { border-top: 0; }
 .corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .corpo a { color: inherit; text-decoration: none; }

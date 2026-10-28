@@ -206,6 +206,6 @@ export default {
 .no { cursor: pointer; outline: none; }
 .no:focus circle { stroke: rgb(var(--v-theme-primary)); }
 .no text { fill: rgb(var(--v-theme-on-surface)); }
-.linha { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; border-top: 1px solid rgba(0, 0, 0, 0.07); }
+.linha { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 @media (max-width: 900px) { .grade { grid-template-columns: 1fr; } .fator { grid-template-columns: 1fr 80px 44px; } }
 </style>
