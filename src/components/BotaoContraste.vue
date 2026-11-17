@@ -4,12 +4,12 @@
     variant="outlined"
     color="on-surface"
     size="small"
-    prepend-icon="mdi-contrast-circle"
+    icon="mdi-contrast-circle"
+    title="Modo preto e branco"
+    aria-label="Alternar modo preto e branco"
     :aria-pressed="ativo"
     @click="$emit('alternar')"
-  >
-    Preto e branco
-  </v-btn>
+  />
 </template>
 
 <script>

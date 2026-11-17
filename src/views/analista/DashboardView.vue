@@ -46,7 +46,7 @@
       <p v-if="!alertas.length" class="vazio">Nenhum alerta aberto.</p>
       <router-link v-for="a in alertas" :key="a.id" :to="`/analista/contas/${a.contaId}`" class="alerta">
         <v-avatar size="36" :color="corScore(a.score ?? 0)" variant="tonal">{{ iniciais(a.titular) }}</v-avatar>
-        <div>
+        <div class="alerta-texto">
           <b>{{ a.titular ?? `Conta ${a.contaId}` }}</b>
           <small>Score {{ a.score ?? '—' }} · {{ a.motivos[0] ?? origemAlerta[a.origem] }}</small>
         </div>
@@ -59,6 +59,7 @@
 <script>
 import motorService from '../../services/motorService'
 import { mensagemDeErro } from '../../services/api'
+import { useAlertasStore } from '../../stores/alertas'
 import TabelaRanking from '../../components/TabelaRanking.vue'
 import { corScore, dataHora, duracao, iniciais, origemAlerta } from '../../utils/formatar'
 
@@ -112,6 +113,7 @@ export default {
       this.erroAnalise = ''
       try {
         await motorService.executarAnalise()
+        useAlertasStore().atualizar()
         await this.carregar()
       } catch (e) {
         this.erroAnalise = mensagemDeErro(e, 'A análise não pôde ser concluída. Tente de novo em instantes.')
@@ -139,7 +141,7 @@ export default {
 .vazio { padding: 24px; text-align: center; color: rgb(var(--v-theme-secondary)); margin: 0; }
 .alerta { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid rgba(var(--v-border-color), 0.14); color: inherit; text-decoration: none; }
 .alerta:hover { background: rgba(var(--v-border-color), 0.07); }
-.alerta div { flex: 1; display: flex; flex-direction: column; font-size: 14px; min-width: 0; }
+.alerta-texto { flex: 1; display: flex; flex-direction: column; font-size: 14px; min-width: 0; }
 .alerta small, .alerta span { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
 </style>

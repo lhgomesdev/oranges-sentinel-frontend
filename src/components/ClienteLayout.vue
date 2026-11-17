@@ -3,15 +3,12 @@
     <aside class="lateral">
       <LogoMarca />
       <nav aria-label="Navegação principal">
-        <router-link v-for="i in itens" :key="i.to" :to="i.to" class="item" active-class="ativo" exact>
+        <router-link v-for="i in itens" :key="i.to" :to="i.to" class="item" exact-active-class="ativo">
           <v-icon :icon="i.icone" />
           <span>{{ i.texto }}</span>
         </router-link>
       </nav>
-      <div class="seguro">
-        <v-icon icon="mdi-shield-check-outline" />
-        <div><b>Ambiente seguro</b><small>Proteção ativa 24h</small></div>
-      </div>
+      <v-btn class="sair" variant="text" prepend-icon="mdi-logout" @click="sair">Sair</v-btn>
     </aside>
 
     <div class="coluna">
@@ -29,7 +26,8 @@
             aria-label="Alternar modo preto e branco"
             @click="alternarTema"
           />
-          <v-btn icon="mdi-logout" variant="outlined" size="small" aria-label="Sair" @click="sair" />
+          <!-- No celular o menu lateral some: o Sair fica aqui no topo -->
+          <v-btn class="sair-movel" icon="mdi-logout" variant="outlined" size="small" aria-label="Sair" @click="sair" />
           <v-avatar color="primary" size="40">{{ iniciais(auth.usuario?.nome) }}</v-avatar>
         </div>
       </header>
@@ -55,7 +53,7 @@
     </div>
 
     <nav class="movel" aria-label="Navegação principal">
-      <router-link v-for="i in itens" :key="i.to" :to="i.to" class="item" active-class="ativo" exact>
+      <router-link v-for="i in itens" :key="i.to" :to="i.to" class="item" exact-active-class="ativo">
         <v-icon :icon="i.icone" />
         <span>{{ i.texto }}</span>
       </router-link>
@@ -70,6 +68,8 @@ import { useAuthStore } from '../stores/auth'
 import { useContaStore } from '../stores/conta'
 import { iniciais } from '../utils/formatar'
 import { mensagemDeErro } from '../services/api'
+
+const INTERVALO_ATUALIZACAO_MS = 10000
 
 export default {
   name: 'ClienteLayout',
@@ -98,7 +98,22 @@ export default {
   created() {
     if (!this.conta.carregada) this.conta.carregar()
   },
+  mounted() {
+    // Quase tempo real por consulta periódica: saldo e extrato acompanham Pix recebidos e decisões da equipe
+    // antifraude. Pausa com a aba escondida e atualiza na hora quando o cliente volta para ela.
+    this.timer = setInterval(this.sincronizarSeVisivel, INTERVALO_ATUALIZACAO_MS)
+    document.addEventListener('visibilitychange', this.sincronizarSeVisivel)
+    window.addEventListener('focus', this.sincronizarSeVisivel)
+  },
+  beforeUnmount() {
+    clearInterval(this.timer)
+    document.removeEventListener('visibilitychange', this.sincronizarSeVisivel)
+    window.removeEventListener('focus', this.sincronizarSeVisivel)
+  },
   methods: {
+    sincronizarSeVisivel() {
+      if (document.visibilityState === 'visible' && this.auth.autenticado) this.conta.sincronizar()
+    },
     iniciais,
     sair() {
       this.auth.sair()
@@ -133,17 +148,15 @@ export default {
 }
 .item:hover { background: rgba(var(--v-border-color), 0.07); }
 .item.ativo { background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); }
-.seguro {
-  margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 14px; border-radius: 14px;
-  background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); font-size: 13px;
-}
-.seguro div { display: flex; flex-direction: column; }
-.seguro small { color: rgb(var(--v-theme-secondary)); }
+.sair { margin-top: auto; justify-content: flex-start; }
+.sair-movel { display: none; }
 .coluna { min-width: 0; }
+/* Cabeçalho e conteúdo na mesma coluna centralizada: em telas largas não sobra vão entre os dois */
+.topo, .conteudo { width: 100%; max-width: 1200px; margin-inline: auto; }
 .topo { display: flex; justify-content: space-between; align-items: center; padding: 24px 32px 8px; }
 .topo h1 { margin: 4px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .acoes { display: flex; gap: 10px; align-items: center; }
-.conteudo { padding: 16px 32px 48px; max-width: 1100px; }
+.conteudo { padding: 16px 32px 48px; }
 .vazio { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .vazio h2 { margin: 6px 0 0; font-size: 20px; }
 .vazio p { margin: 0 0 12px; color: rgb(var(--v-theme-secondary)); max-width: 420px; }
@@ -151,6 +164,7 @@ export default {
 @media (max-width: 900px) {
   .cliente { grid-template-columns: 1fr; }
   .lateral { display: none; }
+  .sair-movel { display: inline-flex; }
   .topo { padding: 18px 16px 4px; }
   .conteudo { padding: 12px 16px 96px; }
   .movel {

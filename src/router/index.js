@@ -29,7 +29,9 @@ const routes = [
       { path: 'alertas', component: () => import('../views/analista/AlertasView.vue'), meta: { titulo: 'Alertas' } },
       { path: 'ciclos', component: () => import('../views/analista/CiclosView.vue'), meta: { titulo: 'Ciclos de transferências' } },
       { path: 'contas/:id', component: () => import('../views/analista/ContaView.vue'), meta: { titulo: 'Detalhe da conta' } },
-      { path: 'parametros', component: () => import('../views/analista/ParametrosView.vue'), meta: { roles: ['ADMIN'], titulo: 'Parâmetros do modelo' } },
+      // Analista consulta (somente leitura); admin edita
+      { path: 'parametros', component: () => import('../views/analista/ParametrosView.vue'), meta: { titulo: 'Parâmetros do modelo' } },
+      { path: 'usuarios', component: () => import('../views/analista/UsuariosView.vue'), meta: { roles: ['ADMIN'], titulo: 'Usuários' } },
       { path: 'simulador', component: () => import('../views/analista/SimuladorView.vue'), meta: { roles: ['ADMIN'], titulo: 'Simulador' } },
     ],
   },

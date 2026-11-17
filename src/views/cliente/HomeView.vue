@@ -95,7 +95,15 @@ export default {
       ]
     },
   },
+  watch: {
+    // Saldo atualizado em segundo plano: traz junto as movimentações recentes, sem piscar a lista
+    'contaStore.tique'() {
+      this.carregarExtrato(true)
+    },
+  },
   created() {
+    // Ao abrir o início, saldo e extrato vêm juntos (antes só o extrato era buscado e o saldo ficava o do login)
+    this.contaStore.sincronizar()
     this.carregarExtrato()
   },
   methods: {
@@ -104,13 +112,14 @@ export default {
       this.tipoDialogo = tipo
       this.dialogo = true
     },
-    async carregarExtrato() {
-      this.carregando = true
+    async carregarExtrato(silencioso = false) {
+      if (!this.conta) return
+      if (!silencioso) this.carregando = true
       this.erro = false
       try {
         this.transacoes = (await bancoService.extrato(this.conta.id, { size: 5 })).content
       } catch {
-        this.erro = true
+        if (!silencioso) this.erro = true
       } finally {
         this.carregando = false
       }

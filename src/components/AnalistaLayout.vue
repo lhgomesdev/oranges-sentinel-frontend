@@ -4,17 +4,22 @@
       <LogoMarca />
       <nav aria-label="Navegação do painel">
         <span class="grupo">VISÃO GERAL</span>
-        <router-link v-for="i in itensGerais" :key="i.to" :to="i.to" class="item" active-class="ativo" exact>
+        <router-link v-for="i in itensGerais" :key="i.to" :to="i.to" class="item" exact-active-class="ativo">
           <v-icon :icon="i.icone" /><span>{{ i.texto }}</span>
+          <span
+            v-if="i.to === '/analista/alertas' && alertas.abertos"
+            class="contador"
+            :aria-label="`${alertas.abertos} alertas abertos`"
+          >{{ alertas.abertos > 99 ? '99+' : alertas.abertos }}</span>
         </router-link>
         <template v-if="admin">
           <span class="grupo">ADMINISTRAÇÃO</span>
-          <router-link v-for="i in itensAdmin" :key="i.to" :to="i.to" class="item" active-class="ativo" exact>
+          <router-link v-for="i in itensAdmin" :key="i.to" :to="i.to" class="item" exact-active-class="ativo">
             <v-icon :icon="i.icone" /><span>{{ i.texto }}</span>
           </router-link>
         </template>
       </nav>
-      <v-btn class="sair" variant="text" prepend-icon="mdi-logout" @click="sair">Sair do painel</v-btn>
+      <v-btn class="sair" variant="text" prepend-icon="mdi-logout" @click="sair">Sair</v-btn>
     </aside>
 
     <div class="coluna">
@@ -50,6 +55,7 @@
 import LogoMarca from './LogoMarca.vue'
 import BotaoEscuro from './BotaoEscuro.vue'
 import { useAuthStore } from '../stores/auth'
+import { useAlertasStore } from '../stores/alertas'
 import { iniciais } from '../utils/formatar'
 
 export default {
@@ -63,17 +69,28 @@ export default {
         { to: '/analista/ranking', texto: 'Ranking de risco', icone: 'mdi-chart-bar' },
         { to: '/analista/alertas', texto: 'Alertas', icone: 'mdi-alert-outline' },
         { to: '/analista/ciclos', texto: 'Ciclos', icone: 'mdi-sync' },
+        { to: '/analista/parametros', texto: 'Parâmetros do modelo', icone: 'mdi-tune' },
       ],
       itensAdmin: [
-        { to: '/analista/parametros', texto: 'Parâmetros do modelo', icone: 'mdi-tune' },
+        { to: '/analista/usuarios', texto: 'Usuários', icone: 'mdi-account-multiple-outline' },
         { to: '/analista/simulador', texto: 'Simulador', icone: 'mdi-flask-outline' },
       ],
     }
   },
   computed: {
     auth: () => useAuthStore(),
+    alertas: () => useAlertasStore(),
     admin() {
       return this.auth.role === 'ADMIN'
+    },
+  },
+  watch: {
+    // Recontar a cada troca de tela é barato (uma consulta de 1 item) e mantém o número em dia
+    '$route.path': {
+      handler() {
+        this.alertas.atualizar()
+      },
+      immediate: true,
     },
   },
   methods: {
@@ -97,8 +114,14 @@ export default {
 .item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; color: rgb(var(--v-theme-secondary)); text-decoration: none; }
 .item:hover { background: rgba(var(--v-border-color), 0.07); }
 .item.ativo { background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); }
+.contador {
+  margin-left: auto; min-width: 22px; padding: 2px 7px; border-radius: 999px; text-align: center;
+  background: rgb(var(--v-theme-primary)); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px;
+}
 .sair { margin-top: auto; justify-content: flex-start; }
 .coluna { min-width: 0; }
+/* Cabeçalho e conteúdo na mesma coluna centralizada: em telas largas não sobra vão entre os dois */
+.topo, .conteudo { width: 100%; max-width: 1440px; margin-inline: auto; }
 .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 24px 32px 8px; }
 .topo h1 { margin: 4px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .acoes { display: flex; align-items: center; gap: 14px; }
@@ -112,7 +135,7 @@ export default {
   .lateral nav { flex-direction: row; flex-wrap: wrap; }
   .grupo { display: none; }
   .item { padding: 8px 10px; }
-  .item span { display: none; }
+  .item span:not(.contador) { display: none; }
   .sair { margin-top: 0; margin-left: auto; }
   .topo, .conteudo { padding-left: 16px; padding-right: 16px; }
   .usuario div { display: none; }
