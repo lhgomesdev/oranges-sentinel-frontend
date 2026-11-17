@@ -37,20 +37,28 @@ export default {
   },
   computed: {
     conta: () => useContaStore().atual,
+    tique: () => useContaStore().tique,
+  },
+  watch: {
+    // Atualização em segundo plano feita pelo layout: recarrega a página atual sem piscar a lista
+    tique() {
+      this.carregar(true)
+    },
   },
   created() {
     this.carregar()
   },
   methods: {
-    async carregar() {
-      this.carregando = true
+    async carregar(silencioso = false) {
+      if (!this.conta) return
+      if (!silencioso) this.carregando = true
       this.erro = false
       try {
         const r = await bancoService.extrato(this.conta.id, { page: this.pagina - 1, size: POR_PAGINA })
         this.transacoes = r.content
         this.totalPaginas = r.totalPages
       } catch {
-        this.erro = true
+        if (!silencioso) this.erro = true
       } finally {
         this.carregando = false
       }

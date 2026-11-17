@@ -11,7 +11,8 @@ export default {
   executarAnalise: () => motorApi.post('/api/fraude/analises').then(dados),
   alertas: (params) => motorApi.get('/api/fraude/alertas', { params }).then(dados),
   resolverAlerta: (id, corpo) => motorApi.patch(`/api/fraude/alertas/${id}`, corpo).then(dados),
-  parametros: () => motorApi.get('/api/admin/parametros-risco').then(dados),
+  // Leitura liberada para analista e admin; a alteração continua só para admin
+  parametros: () => motorApi.get('/api/fraude/parametros-risco').then(dados),
   salvarParametros: (corpo) => motorApi.put('/api/admin/parametros-risco', corpo).then(dados),
   simular: (corpo) => motorApi.post('/api/admin/simulacao', corpo ?? {}).then(dados),
   limparSimulacao: () => motorApi.delete('/api/admin/simulacao').then(dados),

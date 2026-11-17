@@ -54,6 +54,7 @@
 <script>
 import motorService from '../../services/motorService'
 import { mensagemDeErro } from '../../services/api'
+import { useAlertasStore } from '../../stores/alertas'
 import { corScore, dataHora, origemAlerta, statusAlerta } from '../../utils/formatar'
 
 export default {
@@ -112,6 +113,7 @@ export default {
           texto: this.decisao === 'CONFIRMADO' ? 'Fraude confirmada: conta bloqueada e Pix retidos estornados.' : 'Falso positivo registrado: conta reativada e valores liberados.',
         }
         this.alvo = null
+        useAlertasStore().atualizar()
         await this.carregar()
       } catch (e) {
         // 502: o banco não aplicou a decisão; o alerta continua aberto e pode ser tentado de novo.

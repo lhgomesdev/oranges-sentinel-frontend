@@ -5,7 +5,14 @@
       <p class="eyebrow">{{ resultado.status === 'CONCLUIDA' ? 'TRANSAÇÃO CONCLUÍDA' : 'PROTEÇÃO SENTINEL' }}</p>
       <h2>{{ tom.titulo }}</h2>
       <p class="texto-resultado">{{ tom.texto }}</p>
-      <p v-if="resultado.motivo" class="motivo">{{ resultado.motivo }}</p>
+      <!-- O motivo técnico fica com a equipe antifraude; o cliente vê só a explicação genérica -->
+      <details v-if="resultado.status !== 'CONCLUIDA'" class="ajuda-sentinel">
+        <summary>Entenda a proteção Sentinel</summary>
+        <p>
+          Alguns Pix podem ser retidos ou recusados quando nossos sistemas identificam sinais incomuns. A equipe de
+          segurança revisa a transação sem expor dados de outras pessoas.
+        </p>
+      </details>
       <div class="botoes-resultado">
         <v-btn color="primary" @click="reiniciar">Enviar outro Pix</v-btn>
         <v-btn variant="outlined" to="/app">Voltar ao início</v-btn>
@@ -200,7 +207,9 @@ export default {
 .resultado { padding: 36px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .resultado h2 { margin: 6px 0 8px; font-size: 24px; font-weight: 600; }
 .texto-resultado { margin: 0 0 8px; color: rgb(var(--v-theme-secondary)); max-width: 380px; }
-.motivo { font-size: 13px; margin: 0 0 8px; }
+.ajuda-sentinel { max-width: 420px; margin: 0 0 12px; text-align: left; }
+.ajuda-sentinel summary { color: rgb(var(--v-theme-primary)); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+.ajuda-sentinel p { margin: 8px 0 0; padding: 12px; border-radius: 9px; font-size: 13px; background: rgb(var(--v-theme-background)); color: rgb(var(--v-theme-secondary)); }
 .icone-resultado { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px; }
 .sucesso .icone-resultado { background: rgba(var(--v-theme-success), 0.14); color: rgb(var(--v-theme-success)); }
 .retido .icone-resultado { background: rgba(var(--v-theme-warning), 0.18); color: rgb(var(--v-theme-warning)); }
