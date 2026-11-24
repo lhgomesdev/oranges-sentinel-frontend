@@ -7,6 +7,7 @@
       <router-view />
     </v-main>
     <AvisosGlobais />
+    <AvisoServicos />
   </v-app>
 </template>
 
@@ -14,12 +15,14 @@
 import { computed } from 'vue'
 import BarraAcessibilidade from './components/BarraAcessibilidade.vue'
 import AvisosGlobais from './components/AvisosGlobais.vue'
+import AvisoServicos from './components/AvisoServicos.vue'
 import { usePreferenciasStore } from './stores/preferencias'
 import { useAvisosStore } from './stores/avisos'
+import { useServicosStore } from './stores/servicos'
 
 export default {
   name: 'App',
-  components: { BarraAcessibilidade, AvisosGlobais },
+  components: { BarraAcessibilidade, AvisosGlobais, AvisoServicos },
   provide() {
     // Componentes que desenham fora do Vuetify (canvas do simulador) precisam saber o tema atual
     return { temaAtual: computed(() => this.prefs.tema) }
@@ -32,6 +35,11 @@ export default {
   },
   created() {
     this.prefs.aplicarFonte()
+    // Acorda os três serviços já na abertura do site (o Render gratuito hiberna os parados)
+    const servicos = useServicosStore()
+    servicos.aquecer()
+    this.aoVoltarParaAba = () => document.visibilityState === 'visible' && servicos.reaquecerSeParado()
+    document.addEventListener('visibilitychange', this.aoVoltarParaAba)
     // As telas são carregadas sob demanda: sem um sinal visual, o clique parece ignorado enquanto a tela chega.
     // A barra só aparece se a troca passar de 150 ms, para não piscar nas navegações rápidas.
     let espera = null
@@ -59,6 +67,9 @@ export default {
       )
     })
     this.$router.onError(terminar)
+  },
+  beforeUnmount() {
+    document.removeEventListener('visibilitychange', this.aoVoltarParaAba)
   },
 }
 </script>
