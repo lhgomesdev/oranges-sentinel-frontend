@@ -41,9 +41,16 @@ function criarApi(baseURL) {
   return instancia
 }
 
-export const authApi = criarApi(import.meta.env.VITE_AUTH_URL ?? 'http://localhost:8081')
-export const bancoApi = criarApi(import.meta.env.VITE_BANCO_URL ?? 'http://localhost:8080')
-export const motorApi = criarApi(import.meta.env.VITE_MOTOR_URL ?? 'http://localhost:8082')
+// URLs base dos serviços (também usadas para acordá-los, em stores/servicos.js)
+export const URLS_SERVICOS = {
+  auth: import.meta.env.VITE_AUTH_URL ?? 'http://localhost:8081',
+  banco: import.meta.env.VITE_BANCO_URL ?? 'http://localhost:8080',
+  motor: import.meta.env.VITE_MOTOR_URL ?? 'http://localhost:8082',
+}
+
+export const authApi = criarApi(URLS_SERVICOS.auth)
+export const bancoApi = criarApi(URLS_SERVICOS.banco)
+export const motorApi = criarApi(URLS_SERVICOS.motor)
 
 // Erros de domínio chegam como ProblemDetail (RFC 9457): usa `detail` quando houver.
 export function mensagemDeErro(err, padrao = 'Não foi possível concluir a operação.') {
