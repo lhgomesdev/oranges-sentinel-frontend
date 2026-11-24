@@ -17,4 +17,5 @@ export default {
   simular: (corpo) => motorApi.post('/api/admin/simulacao', corpo ?? {}).then(dados),
   limparSimulacao: () => motorApi.delete('/api/admin/simulacao').then(dados),
   avaliacao: () => motorApi.get('/api/admin/simulacao/avaliacao').then(dados),
+  redeSimulacao: () => motorApi.get('/api/admin/simulacao/rede').then(dados),
 }

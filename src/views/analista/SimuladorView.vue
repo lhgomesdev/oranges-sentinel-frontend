@@ -1,5 +1,14 @@
 <template>
-  <div class="pagina">
+  <div class="pagina" :class="{ larga: aba === 'rede' }">
+    <v-tabs v-model="aba" color="primary" class="abas">
+      <v-tab value="gerar" prepend-icon="mdi-database-plus-outline">Gerar dados</v-tab>
+      <v-tab value="rede" prepend-icon="mdi-graph-outline">Rede ao vivo</v-tab>
+      <v-tab value="qualidade" prepend-icon="mdi-chart-box-outline">Qualidade do modelo</v-tab>
+    </v-tabs>
+
+    <RedeSimulacao v-if="aba === 'rede'" />
+
+    <template v-if="aba === 'gerar'">
     <p class="subtitulo">
       Gera clientes, contas e transações sintéticas (com padrões de contas laranja) nos três serviços e mede a qualidade do
       modelo. Em produção o motor tem pouca memória: comece com poucos clientes.
@@ -16,9 +25,13 @@
         <v-btn color="primary" :loading="gerando" @click="gerar">Gerar simulação</v-btn>
       </div>
       <p v-if="gerando" class="aviso">Gerando… isto pode levar alguns minutos.</p>
+      <div v-if="msg?.tipo === 'success' && geradaAgora" class="proximo">
+        <v-btn variant="text" color="primary" append-icon="mdi-arrow-right" @click="aba = 'rede'">Ver a rede ao vivo</v-btn>
+      </div>
     </v-card>
+    </template>
 
-    <v-card variant="outlined" class="bloco">
+    <v-card v-if="aba === 'qualidade'" variant="outlined" class="bloco">
       <div class="topo">
         <div><h3>Qualidade do modelo</h3><p>Compara a classificação do motor com o rótulo verdadeiro da simulação.</p></div>
         <v-btn variant="text" color="primary" prepend-icon="mdi-refresh" :loading="carregandoAvaliacao" @click="carregarAvaliacao">Atualizar</v-btn>
@@ -69,14 +82,18 @@
 </template>
 
 <script>
+import RedeSimulacao from '../../components/simulador/RedeSimulacao.vue'
 import motorService from '../../services/motorService'
 import { mensagemDeErro } from '../../services/api'
 import { percentual } from '../../utils/formatar'
 
 export default {
   name: 'SimuladorView',
+  components: { RedeSimulacao },
   data() {
     return {
+      aba: 'gerar',
+      geradaAgora: false,
       form: { seed: 42, clientesNormais: 100, redesFunil: 2, redesDispersao: 1, cadeias: 1, ciclos: 1, dias: 30 },
       campos: [
         { chave: 'seed', rotulo: 'Seed', dica: 'Mesma seed, mesmos dados' },
@@ -124,6 +141,7 @@ export default {
     },
     async gerar() {
       this.msg = null
+      this.geradaAgora = false
       this.gerando = true
       try {
         const corpo = {}
@@ -133,6 +151,7 @@ export default {
           tipo: 'success',
           texto: `Simulação criada: ${r.contas} contas, ${r.transacoes} transações e ${r.contasLaranja} contas laranja. Senha dos usuários simulados: ${r.senhaUsuariosSimulados}. Rode a análise no Dashboard para avaliar o modelo.`,
         }
+        this.geradaAgora = true
         await this.carregarAvaliacao()
       } catch (e) {
         this.msg = { tipo: 'error', texto: mensagemDeErro(e, 'Não foi possível gerar a simulação.') }
@@ -160,6 +179,9 @@ export default {
 
 <style scoped>
 .pagina { max-width: 900px; }
+.pagina.larga { max-width: none; }
+.abas { margin-bottom: 16px; border-bottom: 1px solid rgba(var(--v-border-color), 0.12); }
+.proximo { display: flex; justify-content: flex-end; margin-top: 4px; }
 .subtitulo { margin: 0 0 16px; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
 .bloco { padding: 18px 20px; margin-bottom: 16px; }
 .bloco h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
