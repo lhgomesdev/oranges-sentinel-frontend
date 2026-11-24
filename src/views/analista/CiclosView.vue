@@ -48,12 +48,12 @@ export default {
 </script>
 
 <style scoped>
-.subtitulo { margin: 0 0 16px; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
+.subtitulo { margin: 0 0 16px; font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); }
 .vazio { padding: 28px; text-align: center; color: rgb(var(--v-theme-secondary)); }
 .ciclo { padding: 16px 20px; margin-bottom: 12px; }
-.topo { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
-.topo span { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.topo { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.875rem; }
+.topo span { font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 .contas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.conta { display: flex; flex-direction: column; padding: 8px 12px; border-radius: 12px; background: rgb(var(--v-theme-rose)); color: inherit; text-decoration: none; font-size: 14px; }
+.conta { display: flex; flex-direction: column; padding: 8px 12px; border-radius: 12px; background: rgb(var(--v-theme-rose)); color: inherit; text-decoration: none; font-size: 0.875rem; }
 .conta small { color: rgb(var(--v-theme-secondary)); }
 </style>

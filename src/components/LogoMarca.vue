@@ -19,7 +19,7 @@ export default {
 </script>
 
 <style scoped>
-.logo { display: flex; align-items: center; gap: 10px; font-size: 18px; color: rgb(var(--v-theme-on-surface)); }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 1.125rem; color: rgb(var(--v-theme-on-surface)); }
 /* O símbolo tem cores próprias (rede cinza, conta laranja): fica sempre sobre um fundo branco, em qualquer tema */
 .logo-icone {
   width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0;

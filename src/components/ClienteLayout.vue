@@ -2,9 +2,9 @@
   <div class="cliente">
     <aside class="lateral">
       <LogoMarca />
-      <nav aria-label="Navegação principal">
+      <nav id="menu" aria-label="Navegação principal" data-menu>
         <router-link v-for="i in itens" :key="i.to" :to="i.to" class="item" exact-active-class="ativo">
-          <v-icon :icon="i.icone" />
+          <v-icon :icon="i.icone" aria-hidden="true" />
           <span>{{ i.texto }}</span>
         </router-link>
       </nav>
@@ -18,21 +18,13 @@
           <h1>Olá, {{ auth.primeiroNome }}</h1>
         </div>
         <div class="acoes">
-          <BotaoEscuro />
-          <v-btn
-            icon="mdi-contrast-circle"
-            variant="outlined"
-            size="small"
-            aria-label="Alternar modo preto e branco"
-            @click="alternarTema"
-          />
           <!-- No celular o menu lateral some: o Sair fica aqui no topo -->
           <v-btn class="sair-movel" icon="mdi-logout" variant="outlined" size="small" aria-label="Sair" @click="sair" />
-          <v-avatar color="primary" size="40">{{ iniciais(auth.usuario?.nome) }}</v-avatar>
+          <v-avatar color="primary" size="40" aria-hidden="true">{{ iniciais(auth.usuario?.nome) }}</v-avatar>
         </div>
       </header>
 
-      <main class="conteudo">
+      <main id="conteudo" class="conteudo" tabindex="-1">
         <v-alert v-if="conta.erro" type="warning" variant="tonal" class="mb-4" rounded="lg">
           Não foi possível carregar sua conta. O banco pode estar iniciando (leva cerca de 3 minutos).
           <template #append><v-btn size="small" variant="text" @click="conta.carregar()">Tentar de novo</v-btn></template>
@@ -52,9 +44,9 @@
       </main>
     </div>
 
-    <nav class="movel" aria-label="Navegação principal">
+    <nav class="movel" aria-label="Navegação principal" data-menu>
       <router-link v-for="i in itens" :key="i.to" :to="i.to" class="item" exact-active-class="ativo">
-        <v-icon :icon="i.icone" />
+        <v-icon :icon="i.icone" aria-hidden="true" />
         <span>{{ i.texto }}</span>
       </router-link>
     </nav>
@@ -63,7 +55,6 @@
 
 <script>
 import LogoMarca from './LogoMarca.vue'
-import BotaoEscuro from './BotaoEscuro.vue'
 import { useAuthStore } from '../stores/auth'
 import { useContaStore } from '../stores/conta'
 import { iniciais } from '../utils/formatar'
@@ -73,8 +64,7 @@ const INTERVALO_ATUALIZACAO_MS = 10000
 
 export default {
   name: 'ClienteLayout',
-  components: { LogoMarca, BotaoEscuro },
-  inject: { alternarTema: { default: () => () => {} } },
+  components: { LogoMarca },
   data() {
     return {
       abrindo: false,
@@ -136,15 +126,17 @@ export default {
 </script>
 
 <style scoped>
-.cliente { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.cliente { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - var(--altura-barra-a11y)); }
+/* Fica abaixo da barra de acessibilidade, que também é fixa no topo */
 .lateral {
-  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 28px;
+  position: sticky; top: var(--altura-barra-a11y); height: calc(100vh - var(--altura-barra-a11y)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 28px;
   padding: 24px 18px; background: rgb(var(--v-theme-surface)); border-right: 1px solid rgba(var(--v-border-color), 0.14);
 }
 .lateral nav { display: flex; flex-direction: column; gap: 4px; }
 .item {
   display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; font-weight: 600;
-  font-size: 14px; color: rgb(var(--v-theme-secondary)); text-decoration: none;
+  font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); text-decoration: none;
 }
 .item:hover { background: rgba(var(--v-border-color), 0.07); }
 .item.ativo { background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); }
@@ -154,11 +146,11 @@ export default {
 /* Cabeçalho e conteúdo na mesma coluna centralizada: em telas largas não sobra vão entre os dois */
 .topo, .conteudo { width: 100%; max-width: 1200px; margin-inline: auto; }
 .topo { display: flex; justify-content: space-between; align-items: center; padding: 24px 32px 8px; }
-.topo h1 { margin: 4px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.topo h1 { margin: 4px 0 0; font-size: 1.625rem; font-weight: 600; letter-spacing: -0.02em; }
 .acoes { display: flex; gap: 10px; align-items: center; }
 .conteudo { padding: 16px 32px 48px; }
 .vazio { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.vazio h2 { margin: 6px 0 0; font-size: 20px; }
+.vazio h2 { margin: 6px 0 0; font-size: 1.25rem; }
 .vazio p { margin: 0 0 12px; color: rgb(var(--v-theme-secondary)); max-width: 420px; }
 .movel { display: none; }
 @media (max-width: 900px) {
@@ -171,6 +163,6 @@ export default {
     display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
     background: rgb(var(--v-theme-surface)); border-top: 1px solid rgba(var(--v-border-color), 0.14); padding: 6px 4px;
   }
-  .movel .item { flex-direction: column; gap: 2px; font-size: 11px; padding: 8px 4px; text-align: center; }
+  .movel .item { flex-direction: column; gap: 2px; font-size: 0.6875rem; padding: 8px 4px; text-align: center; }
 }
 </style>

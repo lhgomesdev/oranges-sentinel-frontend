@@ -6,7 +6,7 @@
           <span class="eyebrow-claro">CONTA CORRENTE</span>
           <p>Ag {{ conta.agencia }} · Conta {{ conta.numero }}</p>
         </div>
-        <v-chip :color="status.cor" size="small" variant="flat" label>{{ status.texto }}</v-chip>
+        <v-chip :color="status.cor" :prepend-icon="status.icone" size="small" variant="flat" label>{{ status.texto }}</v-chip>
       </div>
       <p class="rotulo-saldo">
         Saldo disponível
@@ -137,17 +137,17 @@ export default {
   background: linear-gradient(135deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-primary-darken-1)));
 }
 .saldo-topo { display: flex; justify-content: space-between; align-items: flex-start; }
-.saldo-topo p { margin: 4px 0 0; font-size: 13px; opacity: 0.85; }
-.eyebrow-claro { font-size: 12px; font-weight: 800; letter-spacing: 0.13em; }
-.rotulo-saldo { margin: 22px 0 0; font-size: 14px; opacity: 0.9; display: flex; align-items: center; gap: 4px; }
-.valor-saldo { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin-top: 2px; }
-.titulo-secao { font-size: 18px; font-weight: 600; margin: 28px 0 12px; }
+.saldo-topo p { margin: 4px 0 0; font-size: 0.8125rem; opacity: 0.85; }
+.eyebrow-claro { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.13em; }
+.rotulo-saldo { margin: 22px 0 0; font-size: 0.875rem; opacity: 0.9; display: flex; align-items: center; gap: 4px; }
+.valor-saldo { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; margin-top: 2px; }
+.titulo-secao { font-size: 1.125rem; font-weight: 600; margin: 28px 0 12px; }
 .cabecalho-secao { display: flex; justify-content: space-between; align-items: center; }
 .cabecalho-secao .titulo-secao { margin: 28px 0 12px; }
 .acessos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .acessos button {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; border-radius: 16px;
-  background: rgb(var(--v-theme-surface)); border: 1px solid rgba(var(--v-border-color), 0.14); font-size: 13px; font-weight: 600;
+  background: rgb(var(--v-theme-surface)); border: 1px solid rgba(var(--v-border-color), 0.14); font-size: 0.8125rem; font-weight: 600;
 }
 .acessos button:hover { border-color: rgb(var(--v-theme-primary)); }
 .acessos button span {
@@ -158,6 +158,6 @@ export default {
 .vazio { padding: 28px; text-align: center; color: rgb(var(--v-theme-secondary)); margin: 0; }
 @media (max-width: 600px) {
   .acessos { grid-template-columns: repeat(3, 1fr); }
-  .valor-saldo { font-size: 32px; }
+  .valor-saldo { font-size: 2rem; }
 }
 </style>

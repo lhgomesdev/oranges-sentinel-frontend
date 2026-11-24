@@ -60,7 +60,7 @@
         <small class="ultima">{{ ultimaAlteracao }}</small>
       </v-card>
 
-      <v-alert v-if="msg" :type="msg.tipo" variant="tonal" class="mt-4" rounded="lg">{{ msg.texto }}</v-alert>
+      <v-alert v-if="msg" type="error" variant="tonal" class="mt-4" rounded="lg">{{ msg.texto }}</v-alert>
       <div v-if="podeEditar" class="acoes"><v-btn color="primary" type="submit" :loading="salvando">Salvar parâmetros</v-btn></div>
     </v-form>
   </div>
@@ -71,6 +71,7 @@ import motorService from '../../services/motorService'
 import { mensagemDeErro } from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
 import { dataHora } from '../../utils/formatar'
+import { useAvisosStore } from '../../stores/avisos'
 
 export default {
   name: 'ParametrosView',
@@ -144,7 +145,7 @@ export default {
       this.salvando = true
       try {
         this.form = await motorService.salvarParametros(corpo)
-        this.msg = { tipo: 'success', texto: 'Parâmetros salvos. Rode uma nova análise para aplicá-los.' }
+        useAvisosStore().sucesso('Parâmetros salvos. Rode uma nova análise para aplicá-los.')
       } catch (e) {
         this.msg = { tipo: 'error', texto: mensagemDeErro(e, 'Não foi possível salvar os parâmetros.') }
       } finally {
@@ -159,19 +160,19 @@ export default {
 .pagina { max-width: 980px; }
 .aviso-perfil { display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; background: rgba(var(--v-theme-info), 0.1); color: rgb(var(--v-theme-info)); }
 .aviso-perfil.admin { background: rgba(var(--v-theme-warning), 0.12); color: rgb(var(--v-theme-warning)); }
-.aviso-perfil b { display: block; font-size: 14px; }
-.aviso-perfil p { margin: 2px 0 0; font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.aviso-perfil b { display: block; font-size: 0.875rem; }
+.aviso-perfil p { margin: 2px 0 0; font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 .grupo { padding: 18px 20px; margin-bottom: 16px; }
-.grupo h3 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.grupo h3 { margin: 0 0 14px; font-size: 1.0625rem; font-weight: 600; }
 .pesos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 30px; }
-.peso-topo { display: flex; justify-content: space-between; font-size: 14px; }
+.peso-topo { display: flex; justify-content: space-between; font-size: 0.875rem; }
 .limiares { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 12px; row-gap: 20px; }
-.faixas { display: flex; margin: 18px 0 10px; border-radius: 8px; overflow: hidden; font-size: 11px; font-weight: 800; color: #fff; }
+.faixas { display: flex; margin: 18px 0 10px; border-radius: 8px; overflow: hidden; font-size: 0.6875rem; font-weight: 800; }
 .faixas span { padding: 9px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-basis: 0; }
-.faixas .normal { background: rgb(var(--v-theme-success)); }
-.faixas .suspeita { background: rgb(var(--v-theme-warning)); }
-.faixas .laranja { background: rgb(var(--v-theme-error)); }
-.ultima { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.faixas .normal { background: rgb(var(--v-theme-success)); color: rgb(var(--v-theme-on-success)); }
+.faixas .suspeita { background: rgb(var(--v-theme-warning)); color: rgb(var(--v-theme-on-warning)); }
+.faixas .laranja { background: rgb(var(--v-theme-error)); color: rgb(var(--v-theme-on-error)); }
+.ultima { font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 .acoes { display: flex; justify-content: flex-end; margin-top: 12px; }
 @media (max-width: 900px) { .pesos { grid-template-columns: 1fr; } .limiares { grid-template-columns: 1fr 1fr; } }
 </style>

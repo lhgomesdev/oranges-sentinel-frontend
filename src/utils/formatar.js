@@ -37,19 +37,20 @@ export function lerValor(texto) {
 
 export const rotuloChave = { CPF: 'CPF', EMAIL: 'E-mail', TELEFONE: 'Telefone', ALEATORIA: 'Aleatória' }
 
-// Estado da transação: texto e cor do chip.
+// Indicadores de estado e risco: texto, cor e ícone. A cor sozinha não basta (daltonismo, alto contraste,
+// impressão em preto e branco): todo chip mostra também o ícone e o texto.
 export const statusTransacao = {
-  CONCLUIDA: { texto: 'Concluída', cor: 'success' },
-  RETIDA: { texto: 'Retida', cor: 'warning' },
-  RECUSADA: { texto: 'Recusada', cor: 'error' },
-  ESTORNADA: { texto: 'Estornada', cor: 'info' },
+  CONCLUIDA: { texto: 'Concluída', cor: 'success', icone: 'mdi-check-circle-outline' },
+  RETIDA: { texto: 'Retida', cor: 'warning', icone: 'mdi-clock-alert-outline' },
+  RECUSADA: { texto: 'Recusada', cor: 'error', icone: 'mdi-close-circle-outline' },
+  ESTORNADA: { texto: 'Estornada', cor: 'info', icone: 'mdi-undo-variant' },
 }
 
 export const statusConta = {
-  ATIVA: { texto: 'Ativa', cor: 'success' },
-  SOB_ANALISE: { texto: 'Sob análise', cor: 'warning' },
-  BLOQUEADA: { texto: 'Bloqueada', cor: 'error' },
-  ENCERRADA: { texto: 'Encerrada', cor: 'secondary' },
+  ATIVA: { texto: 'Ativa', cor: 'success', icone: 'mdi-check-circle-outline' },
+  SOB_ANALISE: { texto: 'Sob análise', cor: 'warning', icone: 'mdi-magnify-scan' },
+  BLOQUEADA: { texto: 'Bloqueada', cor: 'error', icone: 'mdi-lock-outline' },
+  ENCERRADA: { texto: 'Encerrada', cor: 'secondary', icone: 'mdi-archive-outline' },
 }
 
 export function tituloTransacao(t) {
@@ -64,23 +65,31 @@ export function descricaoTransacao(t) {
   return [quem, t.descricao].filter(Boolean).join(' · ')
 }
 
-// Classificação de risco do motor: texto e cor do chip (o status da conta usa `statusConta`).
+// Classificação de risco do motor (o status da conta usa `statusConta`).
 export const classificacaoRisco = {
-  NORMAL: { texto: 'Normal', cor: 'success' },
-  SUSPEITA: { texto: 'Suspeita', cor: 'warning' },
-  LARANJA: { texto: 'Laranja', cor: 'error' },
+  NORMAL: { texto: 'Normal', cor: 'success', icone: 'mdi-shield-check-outline' },
+  SUSPEITA: { texto: 'Suspeita', cor: 'warning', icone: 'mdi-alert-outline' },
+  LARANJA: { texto: 'Laranja', cor: 'error', icone: 'mdi-alert-octagon-outline' },
 }
 
 export const statusAlerta = {
-  ABERTO: { texto: 'Aberto', cor: 'warning' },
-  CONFIRMADO: { texto: 'Fraude confirmada', cor: 'error' },
-  FALSO_POSITIVO: { texto: 'Falso positivo', cor: 'success' },
+  ABERTO: { texto: 'Aberto', cor: 'warning', icone: 'mdi-bell-alert-outline' },
+  CONFIRMADO: { texto: 'Fraude confirmada', cor: 'error', icone: 'mdi-gavel' },
+  FALSO_POSITIVO: { texto: 'Falso positivo', cor: 'success', icone: 'mdi-check-decagram-outline' },
 }
 
 export const origemAlerta = { TEMPO_REAL: 'Tempo real', BATCH: 'Análise em lote' }
 
-// Faixa de cor da barra de score: segue os limiares padrão do modelo (50 e 80).
+// Faixa do score: segue os limiares padrão do modelo (50 e 80).
 export const corScore = (score) => (score >= 80 ? 'error' : score >= 50 ? 'warning' : 'success')
+
+/** Nível do score com cor, ícone e texto, para não depender só da cor. */
+export function nivelScore(score) {
+  if (score == null) return { cor: 'secondary', icone: 'mdi-help-circle-outline', texto: 'Sem análise' }
+  if (score >= 80) return { cor: 'error', icone: 'mdi-alert-octagon-outline', texto: 'Risco alto' }
+  if (score >= 50) return { cor: 'warning', icone: 'mdi-alert-outline', texto: 'Risco médio' }
+  return { cor: 'success', icone: 'mdi-shield-check-outline', texto: 'Risco baixo' }
+}
 
 export const percentual = (v) => `${(Number(v ?? 0) * 100).toFixed(1).replace('.', ',')}%`
 

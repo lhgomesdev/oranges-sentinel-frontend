@@ -18,18 +18,19 @@
         <td>{{ c.agencia }} / {{ c.numero }}</td>
         <td class="score-col">
           <span v-if="c.score != null" class="score">
-            <b>{{ c.score }}</b>
-            <v-progress-linear :model-value="c.score" :color="corScore(c.score)" height="6" rounded />
+            <v-icon :icon="nivelScore(c.score).icone" :color="nivelScore(c.score).cor" size="16" aria-hidden="true" />
+            <b>{{ c.score }}</b><span class="somente-leitor">, {{ nivelScore(c.score).texto }}</span>
+            <v-progress-linear :model-value="c.score" :color="corScore(c.score)" height="6" rounded aria-hidden="true" />
           </span>
           <span v-else class="sem">—</span>
         </td>
         <td>
-          <v-chip v-if="c.classificacao" :color="classificacaoRisco[c.classificacao].cor" size="small" variant="tonal" label>
+          <v-chip v-if="c.classificacao" :color="classificacaoRisco[c.classificacao].cor" :prepend-icon="classificacaoRisco[c.classificacao].icone" size="small" variant="tonal" label>
             {{ classificacaoRisco[c.classificacao].texto }}
           </v-chip>
         </td>
         <td>
-          <v-chip :color="statusConta[c.status]?.cor" size="small" variant="tonal" label>{{ statusConta[c.status]?.texto ?? c.status }}</v-chip>
+          <v-chip :color="statusConta[c.status]?.cor" :prepend-icon="statusConta[c.status]?.icone" size="small" variant="tonal" label>{{ statusConta[c.status]?.texto ?? c.status }}</v-chip>
         </td>
         <td>{{ dataHora(c.analisadoEm) }}</td>
       </tr>
@@ -41,7 +42,7 @@
 </template>
 
 <script>
-import { classificacaoRisco, corScore, dataHora, iniciais, statusConta } from '../utils/formatar'
+import { classificacaoRisco, corScore, nivelScore, dataHora, iniciais, statusConta } from '../utils/formatar'
 
 export default {
   name: 'TabelaRanking',
@@ -49,6 +50,7 @@ export default {
   data: () => ({ classificacaoRisco, statusConta }),
   methods: {
     corScore,
+    nivelScore,
     dataHora,
     iniciais,
     abrir(c) {

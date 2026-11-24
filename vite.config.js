@@ -7,7 +7,7 @@ import vuetify from 'vite-plugin-vuetify'
 // na subida do servidor evita isso. Ao usar um componente novo do Vuetify, inclua a pasta dele aqui.
 const componentesVuetify = [
   'VAlert', 'VApp', 'VAvatar', 'VBadge', 'VBtn',
-  'VBtnToggle', 'VCard', 'VChip', 'VDialog', 'VDivider', 'VForm', 'VIcon', 'VList',
+  'VBtnToggle', 'VCard', 'VCheckbox', 'VChip', 'VDialog', 'VDivider', 'VForm', 'VIcon', 'VList',
   'VMain', 'VMenu', 'VPagination', 'VProgressCircular', 'VProgressLinear', 'VRadio', 'VRadioGroup', 'VSelect',
   'VSlider',
   'VSwitch', 'VTable', 'VTabs', 'VTextField', 'VTextarea',

@@ -96,7 +96,7 @@ export default {
 .linha { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .botoes { display: flex; align-items: center; gap: 4px; }
 .trilha { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; }
-.instante { display: flex; justify-content: space-between; font-size: 12px; }
+.instante { display: flex; justify-content: space-between; font-size: 0.75rem; }
 .instante span { color: rgb(var(--v-theme-secondary)); }
 .barra { position: relative; height: 26px; display: flex; align-items: center; }
 .barra input { width: 100%; accent-color: rgb(var(--v-theme-primary)); cursor: pointer; }
