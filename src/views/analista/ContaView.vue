@@ -12,14 +12,24 @@
           <h2>{{ detalhe.conta.titular }}</h2>
           <p>Ag {{ detalhe.conta.agencia }} · Conta {{ detalhe.conta.numero }}</p>
           <div class="chips">
-            <v-chip v-if="detalhe.conta.classificacao" :color="classificacaoRisco[detalhe.conta.classificacao].cor" label variant="tonal">
+            <v-chip v-if="detalhe.conta.classificacao" :color="classificacaoRisco[detalhe.conta.classificacao].cor" :prepend-icon="classificacaoRisco[detalhe.conta.classificacao].icone" label variant="tonal">
               {{ classificacaoRisco[detalhe.conta.classificacao].texto }}
             </v-chip>
-            <v-chip :color="statusConta[detalhe.conta.status]?.cor" label variant="tonal">{{ statusConta[detalhe.conta.status]?.texto ?? detalhe.conta.status }}</v-chip>
+            <v-chip :color="statusConta[detalhe.conta.status]?.cor" :prepend-icon="statusConta[detalhe.conta.status]?.icone" label variant="tonal">{{ statusConta[detalhe.conta.status]?.texto ?? detalhe.conta.status }}</v-chip>
           </div>
         </div>
-        <v-progress-circular :model-value="detalhe.conta.score ?? 0" :color="corScore(detalhe.conta.score ?? 0)" :size="110" :width="10">
-          <span class="nota"><b>{{ detalhe.conta.score ?? '—' }}</b><small>de 100</small></span>
+        <v-progress-circular
+          :model-value="detalhe.conta.score ?? 0"
+          :color="corScore(detalhe.conta.score ?? 0)"
+          :size="110"
+          :width="10"
+          role="img"
+          :aria-label="`Score ${detalhe.conta.score ?? 'não calculado'} de 100, ${nivelScore(detalhe.conta.score).texto}`"
+        >
+          <span class="nota" aria-hidden="true">
+            <v-icon :icon="nivelScore(detalhe.conta.score).icone" :color="nivelScore(detalhe.conta.score).cor" size="18" />
+            <b>{{ detalhe.conta.score ?? '—' }}</b><small>de 100</small>
+          </span>
         </v-progress-circular>
       </v-card>
 
@@ -74,7 +84,7 @@
       <v-card v-if="detalhe.alertas.length" variant="outlined" class="bloco">
         <h3>Alertas desta conta</h3>
         <div v-for="a in detalhe.alertas" :key="a.id" class="linha">
-          <v-chip :color="statusAlerta[a.status].cor" size="small" variant="tonal" label>{{ statusAlerta[a.status].texto }}</v-chip>
+          <v-chip :color="statusAlerta[a.status].cor" :prepend-icon="statusAlerta[a.status].icone" size="small" variant="tonal" label>{{ statusAlerta[a.status].texto }}</v-chip>
           <span>{{ origemAlerta[a.origem] }} · score {{ a.score ?? '—' }} · {{ dataHora(a.criadoEm) }}</span>
         </div>
       </v-card>
@@ -84,7 +94,7 @@
 
 <script>
 import motorService from '../../services/motorService'
-import { classificacaoRisco, corScore, dataHora, moeda, origemAlerta, percentual, statusAlerta, statusConta } from '../../utils/formatar'
+import { classificacaoRisco, corScore, nivelScore, dataHora, moeda, origemAlerta, percentual, statusAlerta, statusConta } from '../../utils/formatar'
 
 const COR_NO = { LARANJA: '#d7193a', SUSPEITA: '#e8a317', NORMAL: '#1f9d55' }
 const NOMES_FATOR = {
@@ -151,6 +161,7 @@ export default {
   },
   methods: {
     corScore,
+    nivelScore,
     dataHora,
     moeda,
     percentual,
@@ -183,29 +194,29 @@ export default {
 
 <style scoped>
 .cabeca { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; }
-.cabeca h2 { margin: 0; font-size: 22px; font-weight: 600; }
-.cabeca p { margin: 4px 0 10px; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
+.cabeca h2 { margin: 0; font-size: 1.375rem; font-weight: 600; }
+.cabeca p { margin: 4px 0 10px; font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .nota { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.nota b { font-size: 28px; }
-.nota small { font-size: 11px; color: rgb(var(--v-theme-secondary)); }
+.nota b { font-size: 1.75rem; }
+.nota small { font-size: 0.6875rem; color: rgb(var(--v-theme-secondary)); }
 .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
 .bloco { padding: 18px 20px; margin-top: 16px; }
 .grade .bloco { margin-top: 0; }
-.bloco h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
-.bloco h4 { margin: 16px 0 8px; font-size: 14px; }
-.motivos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.vazio { margin: 0; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
-.fator { display: grid; grid-template-columns: 1fr 120px 44px; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.bloco h3 { margin: 0 0 12px; font-size: 1.0625rem; font-weight: 600; }
+.bloco h4 { margin: 16px 0 8px; font-size: 0.875rem; }
+.motivos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; }
+.vazio { margin: 0; font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); }
+.fator { display: grid; grid-template-columns: 1fr 120px 44px; align-items: center; gap: 10px; font-size: 0.8125rem; margin-bottom: 6px; }
 .fator b { text-align: right; }
 .metricas { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.metricas div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.metricas div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; }
 .metricas dt { color: rgb(var(--v-theme-secondary)); }
 .metricas dd { margin: 0; font-weight: 600; text-align: right; }
 .grafo { width: 100%; height: auto; max-height: 420px; }
 .no { cursor: pointer; outline: none; }
 .no:focus circle { stroke: rgb(var(--v-theme-primary)); }
 .no text { fill: rgb(var(--v-theme-on-surface)); }
-.linha { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
+.linha { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 0.875rem; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 @media (max-width: 900px) { .grade { grid-template-columns: 1fr; } .fator { grid-template-columns: 1fr 80px 44px; } }
 </style>

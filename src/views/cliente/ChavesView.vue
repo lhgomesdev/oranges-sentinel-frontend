@@ -9,23 +9,19 @@
       <v-btn color="primary" prepend-icon="mdi-plus" @click="abrirDialogo">Cadastrar chave</v-btn>
     </div>
 
-    <v-alert v-if="aviso" :type="aviso.tipo" variant="tonal" class="mb-4" rounded="lg" closable @click:close="aviso = null">
-      {{ aviso.texto }}
-    </v-alert>
-
     <v-card variant="outlined" class="lista">
       <v-progress-linear v-if="carregando" indeterminate color="primary" />
       <p v-else-if="erro" class="vazio">Não foi possível carregar suas chaves.</p>
       <p v-else-if="!chaves.length" class="vazio">Você ainda não tem chaves Pix. Cadastre uma para receber transferências.</p>
       <div v-for="c in chaves" :key="c.id" class="chave">
-        <span class="icone"><v-icon icon="mdi-key-outline" /></span>
+        <span class="icone"><v-icon icon="mdi-key-outline" aria-hidden="true" /></span>
         <div class="dados">
           <small>{{ rotuloChave[c.tipo] ?? c.tipo }}</small>
           <b>{{ c.valor }}</b>
         </div>
         <span class="criada">Criada em {{ dataCurta(c.criadaEm) }}</span>
-        <v-btn icon="mdi-content-copy" variant="text" size="small" aria-label="Copiar chave" @click="copiar(c.valor)" />
-        <v-btn icon="mdi-trash-can-outline" variant="text" size="small" aria-label="Excluir chave" @click="paraExcluir = c" />
+        <v-btn icon="mdi-content-copy" variant="text" size="small" :aria-label="`Copiar chave ${rotuloChave[c.tipo] ?? c.tipo} ${c.valor}`" @click="copiar(c.valor)" />
+        <v-btn icon="mdi-trash-can-outline" variant="text" size="small" :aria-label="`Excluir chave ${rotuloChave[c.tipo] ?? c.tipo} ${c.valor}`" @click="paraExcluir = c" />
       </div>
     </v-card>
 
@@ -41,11 +37,25 @@
         <v-form @submit.prevent="criar">
           <v-select v-model="novo.tipo" :items="tipos" item-title="texto" item-value="valor" label="Tipo de chave" />
           <v-text-field
-            v-if="precisaValor"
+            v-if="novo.tipo === 'EMAIL'"
             v-model.trim="novo.valor"
-            :label="novo.tipo === 'EMAIL' ? 'E-mail' : 'Telefone'"
-            :placeholder="novo.tipo === 'EMAIL' ? 'seuemail@exemplo.com' : '+5511999999999'"
+            label="E-mail"
+            type="email"
+            autocomplete="email"
+            placeholder="seuemail@exemplo.com"
             :error-messages="erroValor"
+          />
+          <v-text-field
+            v-else-if="novo.tipo === 'TELEFONE'"
+            :model-value="novo.valor"
+            label="Celular com DDD"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="(11) 98765-4321"
+            prefix="+55"
+            :error-messages="erroValor"
+            @input="novo.valor = aplicarMascara($event, mascaraTelefone)"
           />
           <p v-else class="texto">
             {{ novo.tipo === 'CPF' ? 'Será usado o CPF do titular da conta.' : 'O sistema gera uma chave aleatória para você.' }}
@@ -79,6 +89,8 @@ import { useContaStore } from '../../stores/conta'
 import bancoService from '../../services/bancoService'
 import { mensagemDeErro } from '../../services/api'
 import { dataCurta, rotuloChave } from '../../utils/formatar'
+import { aplicarMascara, mascaraTelefone, somenteDigitos, telefoneParaChave } from '../../utils/mascaras'
+import { useAvisosStore } from '../../stores/avisos'
 
 export default {
   name: 'ChavesView',
@@ -87,7 +99,6 @@ export default {
       chaves: [],
       carregando: true,
       erro: false,
-      aviso: null,
       dialogo: false,
       novo: { tipo: 'CPF', valor: '' },
       erroValor: '',
@@ -106,8 +117,16 @@ export default {
   },
   computed: {
     conta: () => useContaStore().atual,
+    avisos: () => useAvisosStore(),
     precisaValor() {
       return this.novo.tipo === 'EMAIL' || this.novo.tipo === 'TELEFONE'
+    },
+  },
+  watch: {
+    // Cada tipo tem um formato: o que foi digitado para um não serve para o outro
+    'novo.tipo'() {
+      this.novo.valor = ''
+      this.erroValor = ''
     },
   },
   created() {
@@ -115,6 +134,18 @@ export default {
   },
   methods: {
     dataCurta,
+    aplicarMascara,
+    mascaraTelefone,
+    validarValor() {
+      const v = this.novo.valor
+      if (!this.precisaValor) return ''
+      if (!v) return this.novo.tipo === 'EMAIL' ? 'Informe o e-mail.' : 'Informe o celular com DDD.'
+      if (this.novo.tipo === 'EMAIL' && !/.+@.+\..+/.test(v)) return 'Informe um e-mail válido, como nome@exemplo.com.'
+      if (this.novo.tipo === 'TELEFONE' && ![10, 11].includes(somenteDigitos(v).length)) {
+        return 'Informe o DDD e o número, como (11) 98765-4321.'
+      }
+      return ''
+    },
     async carregar() {
       this.carregando = true
       this.erro = false
@@ -131,14 +162,14 @@ export default {
     },
     async criar() {
       this.erroCriar = ''
-      this.erroValor = this.precisaValor && !this.novo.valor ? 'Informe o valor da chave.' : ''
+      this.erroValor = this.validarValor()
       if (this.erroValor) return
       this.criando = true
       try {
-        const corpo = { tipo: this.novo.tipo, valor: this.precisaValor ? this.novo.valor : null }
-        await bancoService.criarChave(this.conta.id, corpo)
+        const valor = { EMAIL: this.novo.valor, TELEFONE: telefoneParaChave(this.novo.valor) }[this.novo.tipo] ?? null
+        await bancoService.criarChave(this.conta.id, { tipo: this.novo.tipo, valor })
         this.dialogo = false
-        this.aviso = { tipo: 'success', texto: 'Chave cadastrada.' }
+        this.avisos.sucesso(`Chave ${rotuloChave[this.novo.tipo]} cadastrada.`)
         await this.carregar()
       } catch (e) {
         this.erroCriar = mensagemDeErro(e, 'Não foi possível cadastrar a chave.')
@@ -151,11 +182,11 @@ export default {
       try {
         await bancoService.excluirChave(this.conta.id, this.paraExcluir.id)
         this.paraExcluir = null
-        this.aviso = { tipo: 'success', texto: 'Chave excluída.' }
+        this.avisos.sucesso('Chave excluída. Ela não recebe mais Pix.')
         await this.carregar()
       } catch (e) {
         this.paraExcluir = null
-        this.aviso = { tipo: 'error', texto: mensagemDeErro(e, 'Não foi possível excluir a chave.') }
+        this.avisos.erro(mensagemDeErro(e, 'Não foi possível excluir a chave.'))
       } finally {
         this.excluindo = false
       }
@@ -163,9 +194,9 @@ export default {
     async copiar(valor) {
       try {
         await navigator.clipboard.writeText(valor)
-        this.aviso = { tipo: 'success', texto: 'Chave copiada.' }
+        this.avisos.sucesso('Chave copiada para a área de transferência.')
       } catch {
-        this.aviso = { tipo: 'warning', texto: 'Não foi possível copiar. Selecione e copie a chave manualmente.' }
+        this.avisos.aviso('Não foi possível copiar. Selecione e copie a chave manualmente.')
       }
     },
   },
@@ -179,14 +210,14 @@ export default {
 .chave { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 .chave:first-child { border-top: 0; }
 .icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgb(var(--v-theme-rose)); color: rgb(var(--v-theme-primary)); flex: none; }
-.dados { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+.dados { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.875rem; }
 .dados small { color: rgb(var(--v-theme-secondary)); }
 .dados b { overflow: hidden; text-overflow: ellipsis; }
-.criada { font-size: 13px; color: rgb(var(--v-theme-secondary)); white-space: nowrap; }
-.info { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 16px; border-radius: 16px; background: rgb(var(--v-theme-rose)); font-size: 14px; }
+.criada { font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); white-space: nowrap; }
+.info { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 16px; border-radius: 16px; background: rgb(var(--v-theme-rose)); font-size: 0.875rem; }
 .info p { margin: 2px 0 0; color: rgb(var(--v-theme-secondary)); }
-.titulo-dialogo { margin: 0; font-size: 20px; }
-.texto { margin: 6px 0 16px; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
+.titulo-dialogo { margin: 0; font-size: 1.25rem; }
+.texto { margin: 6px 0 16px; font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); }
 .botoes { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 600px) { .criada { display: none; } }
 </style>

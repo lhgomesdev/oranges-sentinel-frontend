@@ -6,17 +6,17 @@ export const homePorRole = { CLIENTE: '/app', ANALISTA: '/analista', ADMIN: '/an
 
 const routes = [
   { path: '/', redirect: '/login' },
-  { path: '/login', name: 'login', component: () => import('../views/auth/LoginView.vue'), meta: { publica: true } },
-  { path: '/cadastro', name: 'cadastro', component: () => import('../views/auth/CadastroView.vue'), meta: { publica: true } },
+  { path: '/login', name: 'login', component: () => import('../views/auth/LoginView.vue'), meta: { publica: true, titulo: 'Entrar' } },
+  { path: '/cadastro', name: 'cadastro', component: () => import('../views/auth/CadastroView.vue'), meta: { publica: true, titulo: 'Criar conta' } },
   {
     path: '/app',
     component: () => import('../components/ClienteLayout.vue'),
     meta: { roles: ['CLIENTE'] },
     children: [
-      { path: '', name: 'cliente', component: () => import('../views/cliente/HomeView.vue') },
-      { path: 'pix', name: 'pix', component: () => import('../views/cliente/PixView.vue') },
-      { path: 'chaves', name: 'chaves', component: () => import('../views/cliente/ChavesView.vue') },
-      { path: 'extrato', name: 'extrato', component: () => import('../views/cliente/ExtratoView.vue') },
+      { path: '', name: 'cliente', component: () => import('../views/cliente/HomeView.vue'), meta: { titulo: 'Início' } },
+      { path: 'pix', name: 'pix', component: () => import('../views/cliente/PixView.vue'), meta: { titulo: 'Enviar Pix' } },
+      { path: 'chaves', name: 'chaves', component: () => import('../views/cliente/ChavesView.vue'), meta: { titulo: 'Chaves Pix' } },
+      { path: 'extrato', name: 'extrato', component: () => import('../views/cliente/ExtratoView.vue'), meta: { titulo: 'Extrato' } },
     ],
   },
   {

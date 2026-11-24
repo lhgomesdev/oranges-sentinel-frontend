@@ -33,10 +33,11 @@ const PALETAS = {
     aresta: '120,128,140', arestaFraude: '239,74,104', particula: '#94a3b8', particulaFraude: '#EF4A68',
     NORMAL: '#34c77b', SUSPEITA: '#f2b84b', LARANJA: '#EF4A68', semAnalise: '#4b5058', destaque: '#EF4A68',
   },
-  pretoBranco: {
-    texto: '#111111', legitimo: '#c8c8c8', empresa: '#8a8a8a', laranja: '#111111',
-    aresta: '150,150,150', arestaFraude: '17,17,17', particula: '#9e9e9e', particulaFraude: '#111111',
-    NORMAL: '#d6d6d6', SUSPEITA: '#7a7a7a', LARANJA: '#111111', semAnalise: '#eeeeee', destaque: '#111111',
+  // Alto contraste: fundo preto, fraude em amarelo; as formas por cenário seguem distinguindo sem cor
+  altoContraste: {
+    texto: '#FFFFFF', legitimo: '#BDBDBD', empresa: '#FFFFFF', laranja: '#FFFF00',
+    aresta: '255,255,255', arestaFraude: '255,255,0', particula: '#BDBDBD', particulaFraude: '#FFFF00',
+    NORMAL: '#3DFF8A', SUSPEITA: '#FFB000', LARANJA: '#FF7A7A', semAnalise: '#555555', destaque: '#FFFF00',
   },
 }
 
@@ -375,7 +376,7 @@ export default {
         ctx.fill()
         ctx.restore()
       }
-      if (forma !== 'circulo' && this.temaAtual === 'pretoBranco') {
+      if (forma !== 'circulo' && this.temaAtual === 'altoContraste') {
         ctx.lineWidth = 1
         ctx.strokeStyle = p.texto
         ctx.stroke()
@@ -413,10 +414,10 @@ export default {
 canvas { display: block; width: 100%; height: 100%; }
 .dica {
   position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: 2px; width: 220px;
-  padding: 10px 12px; border-radius: 10px; font-size: 12px; background: rgb(var(--v-theme-surface));
+  padding: 10px 12px; border-radius: 10px; font-size: 0.75rem; background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface)); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   border: 1px solid rgba(var(--v-border-color), 0.14);
 }
-.dica b { font-size: 13px; }
+.dica b { font-size: 0.8125rem; }
 .dica span { color: rgb(var(--v-theme-secondary)); }
 </style>

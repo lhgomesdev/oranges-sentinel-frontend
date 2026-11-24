@@ -78,7 +78,7 @@ export default {
 <style scoped>
 .filtros { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
 .filtro { max-width: 220px; }
-.total { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.total { font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 .cartao { overflow-x: auto; }
 .erro { padding: 28px; text-align: center; margin: 0; color: rgb(var(--v-theme-secondary)); }
 </style>

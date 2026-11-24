@@ -45,10 +45,13 @@
       </div>
       <p v-if="!alertas.length" class="vazio">Nenhum alerta aberto.</p>
       <router-link v-for="a in alertas" :key="a.id" :to="`/analista/contas/${a.contaId}`" class="alerta">
-        <v-avatar size="36" :color="corScore(a.score ?? 0)" variant="tonal">{{ iniciais(a.titular) }}</v-avatar>
+        <v-avatar size="36" :color="corScore(a.score ?? 0)" variant="tonal" aria-hidden="true">{{ iniciais(a.titular) }}</v-avatar>
         <div class="alerta-texto">
           <b>{{ a.titular ?? `Conta ${a.contaId}` }}</b>
-          <small>Score {{ a.score ?? '—' }} · {{ a.motivos[0] ?? origemAlerta[a.origem] }}</small>
+          <small>
+            <v-icon :icon="nivelScore(a.score).icone" :color="nivelScore(a.score).cor" size="14" aria-hidden="true" />
+            Score {{ a.score ?? '—' }} ({{ nivelScore(a.score).texto.toLowerCase() }}) · {{ a.motivos[0] ?? origemAlerta[a.origem] }}
+          </small>
         </div>
         <span>{{ dataHora(a.criadoEm) }}</span>
       </router-link>
@@ -61,7 +64,7 @@ import motorService from '../../services/motorService'
 import { mensagemDeErro } from '../../services/api'
 import { useAlertasStore } from '../../stores/alertas'
 import TabelaRanking from '../../components/TabelaRanking.vue'
-import { corScore, dataHora, duracao, iniciais, origemAlerta } from '../../utils/formatar'
+import { corScore, nivelScore, dataHora, duracao, iniciais, origemAlerta } from '../../utils/formatar'
 
 export default {
   name: 'DashboardView',
@@ -86,6 +89,7 @@ export default {
   },
   methods: {
     corScore,
+    nivelScore,
     dataHora,
     duracao,
     iniciais,
@@ -128,20 +132,20 @@ export default {
 <style scoped>
 .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
 .kpi { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
-.kpi small { color: rgb(var(--v-theme-secondary)); font-size: 13px; }
-.kpi b { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.kpi small { color: rgb(var(--v-theme-secondary)); font-size: 0.8125rem; }
+.kpi b { font-size: 1.625rem; font-weight: 700; letter-spacing: -0.02em; }
 .banner { display: flex; align-items: center; gap: 16px; padding: 18px 20px; flex-wrap: wrap; }
 .banner-texto { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
-.banner-texto small { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: rgb(var(--v-theme-secondary)); }
-.banner-texto p { margin: 2px 0 0; font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.banner-texto small { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.12em; color: rgb(var(--v-theme-secondary)); }
+.banner-texto p { margin: 2px 0 0; font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 .bloco { margin-top: 16px; overflow: hidden; }
 .bloco-topo { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 4px; gap: 12px; }
-.bloco-topo h2 { margin: 0; font-size: 18px; font-weight: 600; }
-.bloco-topo p { margin: 2px 0 0; font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.bloco-topo h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.bloco-topo p { margin: 2px 0 0; font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 .vazio { padding: 24px; text-align: center; color: rgb(var(--v-theme-secondary)); margin: 0; }
 .alerta { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid rgba(var(--v-border-color), 0.14); color: inherit; text-decoration: none; }
 .alerta:hover { background: rgba(var(--v-border-color), 0.07); }
-.alerta-texto { flex: 1; display: flex; flex-direction: column; font-size: 14px; min-width: 0; }
-.alerta small, .alerta span { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
+.alerta-texto { flex: 1; display: flex; flex-direction: column; font-size: 0.875rem; min-width: 0; }
+.alerta small, .alerta span { font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
 </style>

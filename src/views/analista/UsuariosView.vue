@@ -23,7 +23,6 @@
       <v-btn color="primary" prepend-icon="mdi-plus" @click="abrirNovo">Novo usuário</v-btn>
     </div>
 
-    <v-alert v-if="aviso" :type="aviso.tipo" variant="tonal" class="mb-4" rounded="lg" closable @click:close="aviso = null">{{ aviso.texto }}</v-alert>
 
     <v-card variant="outlined" class="tabela">
       <div class="linha cabecalho">
@@ -68,7 +67,15 @@
         <p class="texto">Cadastre um cliente ou membro da equipe.</p>
         <v-form ref="formNovo" @submit.prevent="criar">
           <v-text-field v-model="novo.nome" label="Nome completo" :rules="[obrigatorio]" />
-          <v-text-field v-model="novo.cpf" label="CPF" maxlength="11" hint="Somente números" :rules="[obrigatorio, cpfValido]" />
+          <v-text-field
+            :model-value="novo.cpf"
+            label="CPF"
+            inputmode="numeric"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            :rules="[obrigatorio, cpfValido]"
+            @input="novo.cpf = aplicarMascara($event, mascaraCpf)"
+          />
           <v-text-field v-model="novo.email" label="E-mail" type="email" :rules="[obrigatorio, emailValido]" />
           <v-text-field v-model="novo.senha" label="Senha" type="password" :rules="[obrigatorio, senhaValida]" />
           <v-select v-model="novo.role" :items="['ANALISTA', 'ADMIN', 'CLIENTE']" label="Perfil" />
@@ -99,6 +106,8 @@ import authService from '../../services/authService'
 import { mensagemDeErro } from '../../services/api'
 import { useAuthStore } from '../../stores/auth'
 import { dataCurta } from '../../utils/formatar'
+import { aplicarMascara, mascaraCpf, somenteDigitos } from '../../utils/mascaras'
+import { useAvisosStore } from '../../stores/avisos'
 
 const perfis = ['CLIENTE', 'ANALISTA', 'ADMIN']
 const novoVazio = () => ({ nome: '', cpf: '', email: '', senha: '', role: 'ANALISTA' })
@@ -114,7 +123,6 @@ export default {
       paginas: 1,
       carregando: true,
       erro: false,
-      aviso: null,
       novoAberto: false,
       novo: novoVazio(),
       erroNovo: '',
@@ -145,7 +153,9 @@ export default {
   methods: {
     dataCurta,
     obrigatorio: (v) => !!(v && String(v).trim()) || 'Campo obrigatório',
-    cpfValido: (v) => /^\d{11}$/.test(v ?? '') || 'O CPF deve ter 11 dígitos',
+    cpfValido: (v) => somenteDigitos(v).length === 11 || 'Informe os 11 dígitos do CPF',
+    aplicarMascara,
+    mascaraCpf,
     emailValido: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v ?? '') || 'E-mail inválido',
     senhaValida: (v) => (v ?? '').length >= 6 || 'Mínimo de 6 caracteres',
     recarregar() {
@@ -176,9 +186,14 @@ export default {
       this.enviando = true
       this.erroNovo = ''
       try {
-        const u = await authService.criarUsuario({ ...this.novo, nome: this.novo.nome.trim(), email: this.novo.email.trim() })
+        const u = await authService.criarUsuario({
+          ...this.novo,
+          nome: this.novo.nome.trim(),
+          cpf: somenteDigitos(this.novo.cpf),
+          email: this.novo.email.trim(),
+        })
         this.novoAberto = false
-        this.aviso = { tipo: 'success', texto: `${u.nome} cadastrado com o perfil ${u.role}.` }
+        useAvisosStore().sucesso(`${u.nome} cadastrado com o perfil ${u.role}.`)
         this.carregar()
       } catch (e) {
         this.erroNovo = mensagemDeErro(e, 'Não foi possível cadastrar o usuário.')
@@ -191,9 +206,9 @@ export default {
       try {
         const atualizado = await authService.alterarUsuario(usuario.id, mudanca)
         Object.assign(usuario, atualizado)
-        this.aviso = { tipo: 'success', texto: `${atualizado.nome} atualizado.` }
+        useAvisosStore().sucesso(`${atualizado.nome} atualizado.`)
       } catch (e) {
-        this.aviso = { tipo: 'error', texto: mensagemDeErro(e, 'Não foi possível atualizar o usuário.') }
+        useAvisosStore().erro(mensagemDeErro(e, 'Não foi possível atualizar o usuário.'))
       } finally {
         this.enviando = false
         this.desativando = null
@@ -208,13 +223,13 @@ export default {
 .busca { max-width: 300px; }
 .filtro { max-width: 190px; }
 .tabela { overflow-x: auto; }
-.linha { display: grid; grid-template-columns: 1.2fr 1.5fr 0.8fr 0.8fr 0.9fr 0.4fr; align-items: center; gap: 10px; min-width: 760px; padding: 10px 16px; border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)); font-size: 14px; }
-.linha.cabecalho { border-top: 0; background: rgb(var(--v-theme-background)); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: rgb(var(--v-theme-secondary)); }
+.linha { display: grid; grid-template-columns: 1.2fr 1.5fr 0.8fr 0.8fr 0.9fr 0.4fr; align-items: center; gap: 10px; min-width: 760px; padding: 10px 16px; border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)); font-size: 0.875rem; }
+.linha.cabecalho { border-top: 0; background: rgb(var(--v-theme-background)); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: rgb(var(--v-theme-secondary)); }
 .linha.inativo b, .linha.inativo .email { opacity: 0.6; }
 .email { color: rgb(var(--v-theme-secondary)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voce { font-weight: 400; color: rgb(var(--v-theme-secondary)); }
 .vazio { padding: 24px 16px; margin: 0; color: rgb(var(--v-theme-secondary)); }
-.titulo-dialogo { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
-.texto { margin: 0 0 18px; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
+.titulo-dialogo { margin: 0 0 6px; font-size: 1.25rem; font-weight: 600; }
+.texto { margin: 0 0 18px; font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); }
 .botoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 </style>

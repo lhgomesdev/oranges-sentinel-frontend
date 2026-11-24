@@ -1,7 +1,7 @@
 <template>
   <AuthLayout>
     <p class="eyebrow">NOVO POR AQUI?</p>
-    <h2 class="titulo">Crie sua conta</h2>
+    <h1 class="titulo">Crie sua conta</h1>
     <p class="subtitulo">O cadastro já abre uma conta corrente para você.</p>
 
     <v-alert v-if="erro" type="error" variant="tonal" density="compact" class="mb-4">{{ erro }}</v-alert>
@@ -11,7 +11,15 @@
       <v-text-field id="nome" v-model="nome" autocomplete="name" :rules="[obrigatorio]" />
 
       <label class="rotulo" for="cpf">CPF</label>
-      <v-text-field id="cpf" v-model="cpf" inputmode="numeric" placeholder="000.000.000-00" :rules="[cpfValido]" />
+      <v-text-field
+        id="cpf"
+        :model-value="cpf"
+        inputmode="numeric"
+        placeholder="000.000.000-00"
+        maxlength="14"
+        :rules="[cpfValido]"
+        @input="cpf = aplicarMascara($event, mascaraCpf)"
+      />
 
       <label class="rotulo" for="email">E-mail</label>
       <v-text-field id="email" v-model="email" type="email" autocomplete="username" :rules="[emailValido]" />
@@ -41,6 +49,7 @@ import AuthLayout from '../../components/AuthLayout.vue'
 import { useAuthStore } from '../../stores/auth'
 import { mensagemDeErro } from '../../services/api'
 import { homePorRole } from '../../router'
+import { aplicarMascara, mascaraCpf, somenteDigitos } from '../../utils/mascaras'
 
 export default {
   name: 'CadastroView',
@@ -49,8 +58,10 @@ export default {
     return { nome: '', cpf: '', email: '', senha: '', verSenha: false, carregando: false, erro: '' }
   },
   methods: {
+    aplicarMascara,
+    mascaraCpf,
     obrigatorio: (v) => !!v || 'Campo obrigatório',
-    cpfValido: (v) => /^\d{11}$/.test((v ?? '').replace(/\D/g, '')) || 'CPF deve conter 11 dígitos',
+    cpfValido: (v) => somenteDigitos(v).length === 11 || 'Informe os 11 dígitos do CPF',
     emailValido: (v) => /.+@.+\..+/.test(v ?? '') || 'Informe um e-mail válido',
     senhaValida: (v) => (v ?? '').length >= 6 || 'Mínimo de 6 caracteres',
     async cadastrar() {
@@ -62,7 +73,7 @@ export default {
         const auth = useAuthStore()
         await auth.registrar({
           nome: this.nome.trim(),
-          cpf: this.cpf.replace(/\D/g, ''),
+          cpf: somenteDigitos(this.cpf),
           email: this.email.trim(),
           senha: this.senha,
         })

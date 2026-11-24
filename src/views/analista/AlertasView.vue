@@ -6,19 +6,24 @@
       <v-tab value="FALSO_POSITIVO">Falsos positivos</v-tab>
     </v-tabs>
 
-    <v-alert v-if="aviso" :type="aviso.tipo" variant="tonal" class="mb-4" rounded="lg" closable @click:close="aviso = null">{{ aviso.texto }}</v-alert>
 
     <v-card variant="outlined" class="lista">
       <v-progress-linear v-if="carregando" indeterminate color="primary" />
       <p v-else-if="erro" class="vazio">Não foi possível carregar os alertas. Tente de novo em instantes.</p>
       <p v-else-if="!alertas.length" class="vazio">Nenhum alerta nesta aba.</p>
       <div v-for="a in alertas" :key="a.id" class="alerta">
-        <v-avatar size="40" :color="corScore(a.score ?? 0)" variant="tonal">{{ a.score ?? '—' }}</v-avatar>
+        <v-avatar size="40" :color="corScore(a.score ?? 0)" variant="tonal" aria-hidden="true">{{ a.score ?? '—' }}</v-avatar>
         <div class="corpo">
-          <router-link :to="`/analista/contas/${a.contaId}`"><b>{{ a.titular ?? `Conta ${a.contaId}` }}</b></router-link>
+          <span class="titulo-alerta">
+            <router-link :to="`/analista/contas/${a.contaId}`"><b>{{ a.titular ?? `Conta ${a.contaId}` }}</b></router-link>
+            <v-chip :color="nivelScore(a.score).cor" :prepend-icon="nivelScore(a.score).icone" size="x-small" variant="tonal" label>
+              Score {{ a.score ?? '—' }} · {{ nivelScore(a.score).texto }}
+            </v-chip>
+          </span>
           <small>{{ a.contaNumero ? `Conta ${a.contaNumero} · ` : '' }}{{ origemAlerta[a.origem] }} · {{ dataHora(a.criadoEm) }}</small>
           <ul v-if="a.motivos.length"><li v-for="m in a.motivos" :key="m">{{ m }}</li></ul>
           <small v-if="a.status !== 'ABERTO'">
+            <v-icon :icon="statusAlerta[a.status].icone" size="14" aria-hidden="true" />
             {{ statusAlerta[a.status].texto }} por {{ a.analista ?? 'analista' }}<span v-if="a.observacao"> — “{{ a.observacao }}”</span>
           </small>
         </div>
@@ -55,7 +60,8 @@
 import motorService from '../../services/motorService'
 import { mensagemDeErro } from '../../services/api'
 import { useAlertasStore } from '../../stores/alertas'
-import { corScore, dataHora, origemAlerta, statusAlerta } from '../../utils/formatar'
+import { useAvisosStore } from '../../stores/avisos'
+import { corScore, nivelScore, dataHora, origemAlerta, statusAlerta } from '../../utils/formatar'
 
 export default {
   name: 'AlertasView',
@@ -67,7 +73,6 @@ export default {
       paginas: 1,
       carregando: true,
       erro: false,
-      aviso: null,
       alvo: null,
       decisao: null,
       observacao: '',
@@ -82,6 +87,7 @@ export default {
   },
   methods: {
     corScore,
+    nivelScore,
     dataHora,
     recarregar() {
       this.pagina = 1
@@ -108,10 +114,11 @@ export default {
       this.erroDecisao = ''
       try {
         await motorService.resolverAlerta(this.alvo.id, { decisao: this.decisao, observacao: this.observacao || null })
-        this.aviso = {
-          tipo: 'success',
-          texto: this.decisao === 'CONFIRMADO' ? 'Fraude confirmada: conta bloqueada e Pix retidos estornados.' : 'Falso positivo registrado: conta reativada e valores liberados.',
-        }
+        useAvisosStore().sucesso(
+          this.decisao === 'CONFIRMADO'
+            ? 'Fraude confirmada: conta bloqueada e Pix retidos estornados.'
+            : 'Falso positivo registrado: conta reativada e valores liberados.',
+        )
         this.alvo = null
         useAlertasStore().atualizar()
         await this.carregar()
@@ -134,12 +141,13 @@ export default {
 .vazio { padding: 28px; text-align: center; color: rgb(var(--v-theme-secondary)); margin: 0; }
 .alerta { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-top: 1px solid rgba(var(--v-border-color), 0.14); }
 .alerta:first-child { border-top: 0; }
-.corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.875rem; }
 .corpo a { color: inherit; text-decoration: none; }
+.titulo-alerta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .corpo a:hover { text-decoration: underline; }
-.corpo small { font-size: 13px; color: rgb(var(--v-theme-secondary)); }
-.corpo ul { margin: 4px 0; padding-left: 18px; font-size: 13px; }
-.titulo-dialogo { margin: 0; font-size: 20px; }
-.texto { margin: 6px 0 14px; font-size: 14px; color: rgb(var(--v-theme-secondary)); }
+.corpo small { font-size: 0.8125rem; color: rgb(var(--v-theme-secondary)); }
+.corpo ul { margin: 4px 0; padding-left: 18px; font-size: 0.8125rem; }
+.titulo-dialogo { margin: 0; font-size: 1.25rem; }
+.texto { margin: 6px 0 14px; font-size: 0.875rem; color: rgb(var(--v-theme-secondary)); }
 .botoes { display: flex; justify-content: flex-end; gap: 8px; }
 </style>

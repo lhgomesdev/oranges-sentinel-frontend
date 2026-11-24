@@ -1,8 +1,47 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root { --os-red: #d7193a; --os-red-dark: #9e1028; --os-rose: #fdecef; }
+:root {
+  --os-red: #d7193a; --os-red-dark: #9e1028; --os-rose: #fdecef;
+  /* Altura da barra de acessibilidade (fixa no topo): os menus laterais começam logo abaixo dela */
+  --altura-barra-a11y: 40px;
+}
 
 html, body, .v-application { font-family: Inter, sans-serif !important; }
 
-/* Escala de cinza: acessibilidade "preto e branco" do design. */
-.tema-preto-branco { filter: grayscale(1); }
+/* Texto só para leitores de tela */
+.somente-leitor {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Foco visível em tudo que se usa pelo teclado (o padrão do navegador some em vários componentes) */
+:where(a, button, summary, input[type='range'], [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 3px solid rgb(var(--v-theme-primary)); outline-offset: 2px;
+}
+/* Destinos dos links de pular e da troca de página: recebem foco por código, sem moldura */
+[tabindex='-1']:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------------------------------------------------------------- alto contraste */
+/* Bordas sempre brancas e opacas: cartões, campos e divisórias ficam nítidos sobre o preto */
+.v-theme--altoContraste * { border-color: #fff !important; }
+.v-theme--altoContraste :where(a:not(.v-btn):not(.item)) { text-decoration: underline; }
+.v-theme--altoContraste .item.ativo { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: -2px; }
+.v-theme--altoContraste :focus-visible { outline-width: 4px !important; outline-color: #ffff00 !important; }
+/* Superfícies com cor própria (degradês vermelhos) viram preto com borda */
+.v-theme--altoContraste .auth-marca,
+.v-theme--altoContraste .saldo { background: #000 !important; border: 2px solid #fff; }
+.v-theme--altoContraste .v-overlay__scrim { opacity: 0.85; }
+
+/* ---------------------------------------------------------------- impressão do comprovante */
+@media print {
+  body.imprimindo-comprovante * { visibility: hidden !important; }
+  body.imprimindo-comprovante .comprovante-imprimivel,
+  body.imprimindo-comprovante .comprovante-imprimivel * { visibility: visible !important; }
+  body.imprimindo-comprovante .comprovante-imprimivel {
+    position: fixed; inset: 0; margin: 0 auto; max-width: 520px; background: #fff !important; color: #000 !important;
+  }
+}

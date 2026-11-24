@@ -1,7 +1,7 @@
 <template>
   <AuthLayout>
     <p class="eyebrow">BEM-VINDO DE VOLTA</p>
-    <h2 class="titulo">Acesse sua conta</h2>
+    <h1 class="titulo">Acesse sua conta</h1>
     <p class="subtitulo">Entre com seus dados para continuar.</p>
 
     <v-alert v-if="erro" type="error" variant="tonal" density="compact" class="mb-4">{{ erro }}</v-alert>

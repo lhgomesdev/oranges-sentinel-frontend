@@ -40,27 +40,36 @@ const escuro = {
   },
 }
 
-// Opção de acessibilidade do design: tela em preto e branco.
-const pretoBranco = {
-  dark: false,
+// Alto contraste (acessibilidade): fundo preto, texto branco e destaque amarelo. Todas as cores passam de 7:1
+// sobre o preto (WCAG AAA); sem texto cinza, sem transparências nos textos, bordas sempre visíveis.
+// Os estados continuam distinguíveis pela cor e também por ícone e texto, que não dependem dela.
+const altoContraste = {
+  dark: true,
   colors: {
-    primary: '#111111',
-    'primary-darken-1': '#000000',
-    secondary: '#555555',
-    background: '#F2F2F2',
-    surface: '#FFFFFF',
-    'on-background': '#111111',
-    'on-surface': '#111111',
-    success: '#111111',
-    warning: '#555555',
-    error: '#111111',
-    info: '#333333',
-    rose: '#EEEEEE',
+    primary: '#FFFF00',
+    'primary-darken-1': '#FFFF00',
+    secondary: '#FFFFFF',
+    background: '#000000',
+    surface: '#000000',
+    'on-background': '#FFFFFF',
+    'on-surface': '#FFFFFF',
+    success: '#3DFF8A',
+    warning: '#FFB000',
+    error: '#FF7A7A',
+    info: '#7FDBFF',
+    rose: '#000000',
+  },
+  variables: {
+    'border-color': '#FFFFFF',
+    'border-opacity': 1,
+    'high-emphasis-opacity': 1,
+    'medium-emphasis-opacity': 1,
+    'disabled-opacity': 0.7,
   },
 }
 
 export default createVuetify({
-  theme: { defaultTheme: 'claro', themes: { claro, escuro, pretoBranco } },
+  theme: { defaultTheme: 'claro', themes: { claro, escuro, altoContraste } },
   defaults: {
     VBtn: { rounded: 'lg', class: 'text-none font-weight-bold' },
     VTextField: { variant: 'outlined', density: 'comfortable', color: 'primary' },
