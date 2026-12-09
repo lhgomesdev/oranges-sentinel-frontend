@@ -3,7 +3,7 @@
 Interface web do OrangeSentinel (banco digital simulado com motor antifraude para detectar contas laranja), feita em
 **Vue 3** (Options API), **Vuetify**, **Vite** e **Axios**, em JavaScript puro.
 
-![Vue 3](https://img.shields.io/badge/Vue_3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white) ![Vuetify](https://img.shields.io/badge/Vuetify-1867C0?style=flat-square&logo=vuetify&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Vue 3](https://img.shields.io/badge/Vue_3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white) ![Vuetify](https://img.shields.io/badge/Vuetify-1867C0?style=flat-square&logo=vuetify&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) [![CI](https://github.com/lhgomesdev/oranges-sentinel-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/lhgomesdev/oranges-sentinel-frontend/actions/workflows/ci.yml)
 
 **[▶ Ver a aplicação no ar](https://oranges-sentinel-frontend.onrender.com)** (o primeiro acesso pode levar ~3 min: os serviços hibernam no plano gratuito)
 
